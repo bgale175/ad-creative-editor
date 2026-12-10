@@ -1237,7 +1237,7 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
         r.render_mov(pl.build_html(spec, out_w, out_h, cfg), total, fps, out)
     finally:
         r.close()
-    chunks = cap.chunk(words, spec["max_words"])
+    chunks = cap.chunk(words, spec["max_words"], max_chars=20 if style == "clean" else None)   # same pages as the plate
     return [{"start": ch[0]["start"], "end": cap.page_end(chunks, n), "text": " ".join(w["word"] for w in ch)} for n, ch in enumerate(chunks)]
 
 

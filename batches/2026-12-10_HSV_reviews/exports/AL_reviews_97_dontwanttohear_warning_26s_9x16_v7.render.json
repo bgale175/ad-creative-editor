@@ -1,0 +1,236 @@
+{
+ "name": "AL_reviews_97_dontwanttohear_warning_26s_9x16_v7",
+ "ratio": "9:16",
+ "size": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "duration": 25.606334,
+ "clips": [
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 147.45,
+   "src_out": 149.63,
+   "at": 0.0,
+   "duration": 2.18,
+   "focus": [
+    0.521,
+    0.495
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 45.33,
+   "src_out": 48.75,
+   "at": 2.18,
+   "duration": 3.42,
+   "focus": [
+    0.531,
+    0.498
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 48.95,
+   "src_out": 51.735,
+   "at": 5.6,
+   "duration": 2.785,
+   "focus": [
+    0.531,
+    0.498
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 61.925,
+   "src_out": 64.12,
+   "at": 8.385,
+   "duration": 2.195,
+   "focus": [
+    0.541,
+    0.496
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 96.29,
+   "src_out": 102.3,
+   "at": 10.58,
+   "duration": 6.01,
+   "focus": [
+    0.514,
+    0.499
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 106.88,
+   "src_out": 109.435,
+   "at": 16.59,
+   "duration": 2.555,
+   "focus": [
+    0.556,
+    0.497
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 120.52,
+   "src_out": 124.06,
+   "at": 19.145,
+   "duration": 3.54,
+   "focus": [
+    0.53,
+    0.496
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6976.MOV",
+   "src_in": 134.6,
+   "src_out": 137.5,
+   "at": 22.685,
+   "duration": 2.9,
+   "focus": [
+    0.555,
+    0.491
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "full"
+  }
+ ],
+ "broll": [],
+ "graphics": [
+  {
+   "type": "reel",
+   "text": "",
+   "at": 0.0,
+   "duration": 2.3,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 2.47,
+   "duration": 3.05,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 6.07,
+   "duration": 2.2,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 8.37,
+   "duration": 2.15,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 10.72,
+   "duration": 3.5,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 14.27,
+   "duration": 2.15,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 16.47,
+   "duration": 2.6,
+   "region": "top",
+   "engine": "html"
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 19.17,
+   "duration": 3.45,
+   "region": "top",
+   "engine": "html"
+  }
+ ],
+ "audio": {
+  "voice_compress": "light",
+  "voice_lowpass_hz": 15000
+ },
+ "music": {
+  "sections": [
+   {
+    "src": "audio/music/mixkit-sleepy-cat-135.mp3",
+    "at": 0.0,
+    "until": 25.606,
+    "gain_db": -21.01
+   }
+  ],
+  "under_voice_lu": 10,
+  "voice_lufs": -22.5
+ },
+ "sfx": [
+  {
+   "at": 2.55,
+   "name": "audio/sfx/pop.wav"
+  },
+  {
+   "at": 6.7,
+   "name": "audio/sfx/click.wav"
+  },
+  {
+   "at": 11.15,
+   "name": "audio/sfx/click.wav"
+  },
+  {
+   "at": 14.8,
+   "name": "audio/sfx/click.wav"
+  },
+  {
+   "at": 16.55,
+   "name": "audio/sfx/pop.wav"
+  }
+ ],
+ "captions": {
+  "words_json": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_dontwanttohear_warning_26s_9x16_v7_master.words.json",
+  "plate": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_dontwanttohear_warning_26s_9x16_v7_captions.mov",
+  "pages": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_dontwanttohear_warning_26s_9x16_v7.captions.json",
+  "engine": "html",
+  "style": "clean"
+ }
+}
