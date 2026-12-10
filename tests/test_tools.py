@@ -388,7 +388,7 @@ def test_render_proxy_and_final(footage):
     assert len(sidecar["clips"]) == 6  # the tightened clip became two segments
     assert [g["type"] for g in sidecar["graphics"]] == ["hook", "lower_third", "label", "compare", "pip", "stat"]
     assert all(g["engine"] == "html" for g in sidecar["graphics"])
-    assert sidecar["captions"]["engine"] == "html" and sidecar["captions"]["style"] == "pill"
+    assert sidecar["captions"]["engine"] == "html" and sidecar["captions"]["style"] == common.load_config()["captions"]["style"]
     assert sidecar["broll"][2]["pip"] is True
     r, g, b = mean_rgb(final, 5.9, "crop=iw*0.3:ih*0.1:iw*0.35:ih*0.37")   # inside the pip plate of the red HEIC photo
     assert r > 120 and r > 2 * g and r > 2 * b, (r, g, b)
@@ -524,7 +524,7 @@ def test_qa_sidecar_checks_and_review_page(footage):
     script.write_text("Huntsville roofers, your competitor has 140 reviews.\nA line that is not in the ad.\n")
     r = qa.qa_one(final, footage / "qa", -14, -1.0, script)
     s = statuses(r)
-    assert s["headline on frame 1"] == "PASS" and s["end card with CTA"] == "PASS"
+    assert s["headline on frame 1"] == "PASS" and s["ends on the spoken CTA (no end card)"] == "WARN"   # the fixture has an end card
     assert s["captions inside safe zone"] == "PASS" and s["caption pages readable"] == "PASS"
     assert s["captions match script"] == "WARN"          # one of two lines is not in the captions
     assert s["face in hook (first 1.5s)"] == "WARN"      # synthetic footage has no face
@@ -596,7 +596,7 @@ def test_render_all_ratios_reuses_words(footage, monkeypatch):
     v = common.video_stream(common.probe(feed))
     assert (int(v["width"]), int(v["height"])) == (1080, 1350)
     sc = json.loads((footage / "exports" / "TEST_offer_angle_question_10s_4x5_v1.render.json").read_text())
-    assert sc["ratio"] == "4:5" and sc["captions"]["style"] == "pill"
+    assert sc["ratio"] == "4:5" and sc["captions"]["style"] == common.load_config()["captions"]["style"]
 
 
 import plates  # noqa: E402
@@ -1114,7 +1114,7 @@ music:
     lows = [_rms_db(final, seam + d) for d in (-0.02, -0.01, 0.0, 0.01, 0.02)]
     assert min(lows) > -40, lows
     mus = sidecar["music"]
-    assert len(mus["sections"]) == 2 and mus["under_voice_lu"] == 20 and mus["voice_lufs"] is not None
+    assert len(mus["sections"]) == 2 and mus["under_voice_lu"] == common.load_config()["audio"]["music_under_voice_lu"] and mus["voice_lufs"] is not None
     assert sidecar["audio"]["voice_compress"] == "light" and "sfx" in sidecar
     s = statuses(qa.qa_one(final, footage / "qa", -14, -1.0, review=True))
     assert s["cut lands in speech"] == "WARN"                     # the skip sits inside the tone on purpose
@@ -1267,3 +1267,14 @@ plates:
     assert max(r, g, b) < 60, (r, g, b)
     s = statuses(qa.qa_one(final, footage / "qa", -14, -1.0))
     assert not [k for k, v in s.items() if v == "FAIL"], s
+
+
+def test_reel_plate_builds_with_icons_stars_and_head_guard():
+    import plates
+    cfg = common.load_config()
+    page = plates.build_html({"type": "reel", "duration": 2.0, "body": '<div class="tile">{{icon:ui:star|#fff}}</div><div class="stars">★★</div>'},
+                             1080, 1920, cfg)
+    assert "<svg" in page and "★" not in page and "{{" not in page          # icons inlined, stars drawn as SVG
+    assert "0.330 * H" in page                                                # graphics end above the head by default
+    assert "font-style: italic" not in page.split(".hl i")[1].split("}")[0]  # no cursive accent (Bruce, 2026-12-10)
+    assert plates.region_of({"type": "reel"}) == "top"

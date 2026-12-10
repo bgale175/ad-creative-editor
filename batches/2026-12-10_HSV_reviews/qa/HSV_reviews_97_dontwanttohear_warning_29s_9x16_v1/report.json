@@ -1,0 +1,224 @@
+{
+ "file": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/exports/HSV_reviews_97_dontwanttohear_warning_29s_9x16_v1.mp4",
+ "duration": 28.9,
+ "width": 1440,
+ "height": 2560,
+ "ratio": "9:16",
+ "results": [
+  {
+   "check": "container",
+   "status": "PASS",
+   "detail": "mov,mp4,m4a,3gp,3g2,mj2"
+  },
+  {
+   "check": "video codec",
+   "status": "PASS",
+   "detail": "h264"
+  },
+  {
+   "check": "pixel format",
+   "status": "PASS",
+   "detail": "yuv420p"
+  },
+  {
+   "check": "resolution",
+   "status": "PASS",
+   "detail": "1440x2560 (9:16); accepted [(1440, 2560), (1080, 1920)]"
+  },
+  {
+   "check": "audio and video same length",
+   "status": "WARN",
+   "detail": "video 28.733s, audio 28.900s"
+  },
+  {
+   "check": "square pixels",
+   "status": "PASS",
+   "detail": "SAR 1:1"
+  },
+  {
+   "check": "constant frame rate",
+   "status": "PASS",
+   "detail": "r=30.000 avg=30.000"
+  },
+  {
+   "check": "audio codec",
+   "status": "PASS",
+   "detail": "aac"
+  },
+  {
+   "check": "audio channels",
+   "status": "PASS",
+   "detail": "2 ch"
+  },
+  {
+   "check": "audio sample rate",
+   "status": "PASS",
+   "detail": "48000 Hz"
+  },
+  {
+   "check": "audio bitrate",
+   "status": "PASS",
+   "detail": "174 kbps (min 128)"
+  },
+  {
+   "check": "file size",
+   "status": "PASS",
+   "detail": "39.8 MB"
+  },
+  {
+   "check": "name follows the convention",
+   "status": "PASS",
+   "detail": "market_offer_price_angle_hooktype_Ns_ratio_vN"
+  },
+  {
+   "check": "length vs name",
+   "status": "PASS",
+   "detail": "28.90s vs 29s in filename"
+  },
+  {
+   "check": "integrated loudness",
+   "status": "PASS",
+   "detail": "-14.3 LUFS (target -14.0 +/-1)"
+  },
+  {
+   "check": "true peak",
+   "status": "PASS",
+   "detail": "-1.9 dBTP (max -1.0)"
+  },
+  {
+   "check": "black frames",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "check": "sound in first 0.5s",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "one graphic per region at a time",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "graphics stay up long enough to read",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "headline on frame 1",
+   "status": "PASS",
+   "detail": "\"Huntsville contractors don't want to *hear this*\" for 3.0s"
+  },
+  {
+   "check": "duration for all placements",
+   "status": "PASS",
+   "detail": "28.9s (keep under 60s so every placement is eligible)"
+  },
+  {
+   "check": "end card with CTA",
+   "status": "PASS",
+   "detail": "present"
+  },
+  {
+   "check": "captions inside safe zone",
+   "status": "PASS",
+   "detail": "27 pages in the caption band (container bounded by the safe zone)"
+  },
+  {
+   "check": "caption pages readable",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "caption pages max 2 lines",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "face in hook (first 1.5s)",
+   "status": "PASS",
+   "detail": "found"
+  },
+  {
+   "check": "face in CTA (last 2s before end card)",
+   "status": "PASS",
+   "detail": "found"
+  },
+  {
+   "check": "flash frames (10 fps scan)",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "check": "no frozen stretch over 3s",
+   "status": "PASS",
+   "detail": "none"
+  },
+  {
+   "check": "no breathy lulls over 0.5s",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "graphics clear of the face",
+   "status": "PASS",
+   "detail": "none overlap"
+  },
+  {
+   "check": "no clicks at cuts",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "cut lands in speech",
+   "status": "PASS",
+   "detail": "ok: every cut sits in a pause"
+  },
+  {
+   "check": "no repeated words across cuts",
+   "status": "PASS",
+   "detail": "ok"
+  },
+  {
+   "check": "pacing: a visual change every few seconds",
+   "status": "PASS",
+   "detail": "15 visual events before the end card, 0.57 per second"
+  },
+  {
+   "check": "sound effects not too busy",
+   "status": "PASS",
+   "detail": "3 effects, 0.11 per second"
+  },
+  {
+   "check": "Contact sheet: no black frames, flashes, cropped faces, leftover timecode or watermarks",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  },
+  {
+   "check": "Safe-zone frames: every caption, headline, logo and CTA sits outside the red areas",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  },
+  {
+   "check": "First frame works as a still: clear subject, readable hook text, would stop a scroll",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  },
+  {
+   "check": "Caption text matches the transcript word for word; no typos; sync within ~2 frames",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  },
+  {
+   "check": "Brand colors correct (#3B96F6 / #E55B13); text readable in mobile360 frames",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  },
+  {
+   "check": "Compliance checklist (skill reference/compliance.md) passed line by line",
+   "status": "MANUAL",
+   "detail": "look at the images in this folder"
+  }
+ ]
+}

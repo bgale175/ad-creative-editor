@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><style>{{theme}}
+/* Reel kit (Bruce's reference reels, 2026-12-10): clean creator-style graphics above the head. White or dark rounded cards with a
+   soft shadow, app-style icon tiles, pills, checklists with dots, a bold headline with one accent word in warm orange (print, never cursive: Bruce, 2026-12-10). Still
+   camera: the graphics carry the motion. One idea per graphic, as few words as possible. Every element animates in on its own
+   delay (style="animation-delay:..s"); the whole group leaves together at the end of the plate. */
+:root { --u: calc(var(--W) / 100); --warm: #ff9a62; --lime: #c8f03c; --glass: rgba(255,255,255,.94); --night: rgba(18,19,22,.86); }
+.wrap { position: absolute; left: 50%; top: calc(var(--safe-top) + {{top}} * var(--H)); width: calc(var(--W) - 2 * var(--safe-side));
+        transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: calc(2.2 * var(--u)); }
+.fit { position: absolute; inset: 0; transform-origin: 50% calc(var(--safe-top)); }
+.wrap.leave { animation: leave .28s ease-in both; animation-delay: calc(var(--dur) - .28s); }
+@keyframes leave { from { opacity: 1; transform: translateX(-50%); } to { opacity: 0; transform: translateX(-50%) translateY(calc(-1.5 * var(--u))) scale(.97); } }
+.row { display: flex; align-items: center; justify-content: center; gap: calc(2.6 * var(--u)); }
+.col { display: flex; flex-direction: column; align-items: center; gap: calc(1.2 * var(--u)); }
+/* type */
+.hl { color: #fff; font-weight: 800; font-size: calc(10 * var(--u)); line-height: 1.02; letter-spacing: -.02em; text-align: center;
+      text-shadow: 0 2px 3px rgba(0,0,0,.45), 0 0 22px rgba(0,0,0,.35); }
+.hl i, i.s { font-style: normal; color: var(--warm); }   /* no cursive or serif italic, print only (Bruce, 2026-12-10) */
+.small { font-size: calc(4.4 * var(--u)); font-weight: 700; }
+.tiny { font-size: calc(3.4 * var(--u)); font-weight: 700; opacity: .6; letter-spacing: .02em; text-transform: lowercase; }
+/* surfaces */
+.wc { background: var(--glass); color: var(--ink); border-radius: calc(3.6 * var(--u)); box-shadow: 0 18px 44px rgba(0,0,0,.30), 0 2px 6px rgba(0,0,0,.18);
+      padding: calc(3 * var(--u)) calc(3.6 * var(--u)); }
+.dc { background: var(--night); color: #fff; border-radius: calc(3.6 * var(--u)); box-shadow: 0 18px 44px rgba(0,0,0,.35);
+      padding: calc(3 * var(--u)) calc(3.6 * var(--u)); border: 1px solid rgba(255,255,255,.10); }
+.pill { display: inline-flex; align-items: center; gap: .45em; border-radius: 999px; padding: .38em .9em; font-weight: 800; font-size: calc(4.6 * var(--u));
+        background: var(--night); color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.28); white-space: nowrap; }
+.pill.lime { background: var(--lime); color: #15170f; }
+.pill.white { background: #fff; color: var(--ink); }
+.pill.warm { background: var(--accent); color: #fff; }
+.tile { width: calc(19 * var(--u)); height: calc(19 * var(--u)); border-radius: 26%; display: grid; place-items: center;
+        background: linear-gradient(160deg, #ffffff, #eef0f4); box-shadow: 0 14px 32px rgba(0,0,0,.30), inset 0 0 0 1px rgba(0,0,0,.05); }
+.tile.blue { background: linear-gradient(160deg, #5aaeff, #2f7fe0); }
+.tile.warm { background: linear-gradient(160deg, #ff8a4c, #e55b13); }
+.tile.dark { background: linear-gradient(160deg, #2a2c31, #141518); }
+.tile svg { width: 56%; height: 56%; }
+.dot { width: .7em; height: .7em; border-radius: 50%; background: var(--lime); box-shadow: 0 0 .5em rgba(200,240,60,.8); flex: none; }
+.stars { display: inline-flex; gap: .08em; color: #f5b301; }
+.stars b { display: inline-block; }
+.st { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; } .st svg { width: 100%; height: 100%; fill: #f5b301; stroke: #f5b301; }
+.dim .st svg, .st.dim svg { fill: #c9ccd2; stroke: #c9ccd2; }
+.arrow { width: calc(6 * var(--u)); height: calc(6 * var(--u)); color: #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); } .arrow svg { width: 100%; height: 100%; }
+.dim { opacity: .35; }
+.big { font-size: calc(16 * var(--u)); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.strike { position: relative; } .strike::after { content: ""; position: absolute; left: -4%; right: -4%; top: 52%; height: .12em; border-radius: 1em;
+        background: #ff5c5c; transform-origin: left center; animation: strike .35s var(--ease-out) both; animation-delay: inherit; }
+@keyframes strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bubble { background: #e9e9eb; color: #111; border-radius: 1.1em; border-bottom-left-radius: .3em; padding: .55em .85em; font-size: calc(5 * var(--u));
+          font-weight: 600; line-height: 1.25; max-width: 78%; box-shadow: 0 10px 26px rgba(0,0,0,.22); }
+.bubble.me { white-space: nowrap;  background: #2f7fe0; color: #fff; border-bottom-left-radius: 1.1em; border-bottom-right-radius: .3em; align-self: flex-end; }
+/* motion: every element waits for its own delay */
+.pop  { animation: pop .48s var(--spring) both; }
+.rise { animation: rise .45s var(--ease-out) both; }
+.fade { animation: fade .35s ease-out both; }
+.slide{ animation: slide .45s var(--ease-out) both; }
+@keyframes pop  { from { opacity: 0; transform: scale(.55); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(calc(4 * var(--u))); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide{ from { opacity: 0; transform: translateX(calc(-6 * var(--u))); } to { opacity: 1; transform: none; } }
+.lit { animation: lit .3s ease-out both; } @keyframes lit { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+{{css}}
+</style></head><body><div class="stage">
+<div class="fit"><div class="wrap leave">{{body}}</div></div>
+</div><script>{{harness}}
+// count-up: <span data-count="150" data-from="0" data-at="0.3" data-dur="0.9"></span>
+// Head guard (Bruce, 2026-12-10: "make sure you can see my entire head"): the graphic must end above `zone_bottom` of the frame
+// height (the top of the head with a margin); anything taller is scaled down from the top safe line until it fits.
+(function () {
+  var fit = document.querySelector('.fit'), wrap = document.querySelector('.wrap'), H = window.innerHeight;
+  var limit = {{zone_bottom}} * H, r = wrap.getBoundingClientRect(), top = r.top, bottom = r.bottom;
+  if (bottom > limit) { var k = (limit - top) / (bottom - top); fit.style.transform = 'scale(' + k.toFixed(3) + ')';
+    fit.style.transformOrigin = '50% ' + top.toFixed(0) + 'px'; document.body.dataset.scaled = k.toFixed(3); }
+})();
+window.__tick = function (t) {
+  document.querySelectorAll('[data-count]').forEach(function (el) {
+    var to = +el.dataset.count, from = +(el.dataset.from || 0), at = +(el.dataset.at || 0), d = +(el.dataset.dur || 0.9);
+    var k = Math.min(1, Math.max(0, (t - at) / d)); k = 1 - Math.pow(1 - k, 3);
+    el.textContent = (el.dataset.pre || '') + Math.round(from + (to - from) * k) + (el.dataset.suf || '');
+  });
+};
+</script></body></html>

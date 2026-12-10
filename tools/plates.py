@@ -32,6 +32,9 @@ Plate types:
     choices      stage card: option cards (serif label + bold value), one gets selected
     network      stage card: a centre pill with logos or icons around it, connected by lines drawn one by one
     toast        small white notice card with an optional title and dot
+    reel         free-form creator-style graphic above the head (Bruce's reference reels, 2026-12-10): `body` is HTML using the
+                 reel kit classes in plates/reel.html (wc / dc cards, pill, tile, hl with <i> serif accent, stars, bubble, dot,
+                 pop / rise / fade / slide with animation-delay, data-count count-ups); `icon:name` tokens become SVG icons
 
 Usage:
     .venv/bin/python tools/plates.py render spec.yaml --size 1080x1920 --out plate.mov
@@ -59,7 +62,7 @@ SIZES = {  # font size as a fraction of frame height
     "step": 0.04, "grid": 0.05, "before_after": 0.08, "chips": 0.042, "frame_label": 0.026,
     "takeover": 0.14, "strike": 0.046, "progress": 0.0, "backdrop": 0.0, "words": 0.075, "toast": 0.03,
     "fan": 0.03, "steps": 0.03, "timer": 0.06, "quote": 0.034, "files": 0.024, "tracks": 0.026, "bezel": 0.0, "post": 0.04,
-    "icons": 0.0, "counter": 0.0, "calendar": 0.0, "platforms": 0.0, "typing": 0.0, "choices": 0.0, "network": 0.0,
+    "reel": 0.0, "icons": 0.0, "counter": 0.0, "calendar": 0.0, "platforms": 0.0, "typing": 0.0, "choices": 0.0, "network": 0.0,
 }
 CARD_TYPES = ("icons", "counter", "calendar", "platforms", "typing", "choices", "network")
 ENTRANCE_SFX = {"label": "pop", "stat": "ding", "compare": "pop", "card": "pop", "pip": "pop",
@@ -67,7 +70,7 @@ ENTRANCE_SFX = {"label": "pop", "stat": "ding", "compare": "pop", "card": "pop",
                 "step": "click", "grid": "pop", "before_after": "thud", "chips": "click", "frame_label": "click",
                 "takeover": "thud", "strike": "pop", "progress": None, "backdrop": None, "words": "click", "toast": "pop",
                 "fan": "swipe", "steps": "click", "timer": "click", "quote": "pop", "files": "pop", "tracks": "click", "bezel": None, "post": None,
-                "icons": "pop", "counter": "ding", "calendar": "click", "platforms": "pop", "typing": "click", "choices": "click", "network": "pop"}
+                "reel": "pop", "icons": "pop", "counter": "ding", "calendar": "click", "platforms": "pop", "typing": "click", "choices": "click", "network": "pop"}
 REGION = {"top": "top", "center": "center", "lower": "lower"}
 PAPER_BG = "#f3f0ea"    # cream dotted-grid sheet (reference 4)
 PAPER_INK = "#4a1c1c"   # the deep maroon type on it
@@ -197,7 +200,7 @@ def region_of(spec: dict) -> str:
         return "lower"
     if kind in ("endcard", "frame_label", "takeover", "progress", "backdrop", "words", "bezel"):
         return "full"
-    if kind in ("fan", "steps", "files", "tracks") or kind in CARD_TYPES:
+    if kind in ("fan", "steps", "files", "tracks", "reel") or kind in CARD_TYPES:
         return "top"
     pos = str(spec.get("position") or "center")
     return pos if pos in REGION else "center"
@@ -209,7 +212,8 @@ def pos_class(spec: dict) -> tuple[str, str]:
         return f"pos-{pos}", ""
     try:
         y = float(pos)
-        return "", f"top: {y * 100:.1f}%;"
+        # `_center`: y is the card's centre (stage cards above a split speaker band), not its top edge
+        return "", f"top: {y * 100:.1f}%;" + (" --ty: -50%;" if spec.get("_center") else "")
     except ValueError:
         return "pos-center", ""
 
@@ -241,6 +245,14 @@ def build_html(spec: dict, width: int, height: int, cfg: dict) -> str:
         return fill("stat", {"theme": th, "size": size, "variant": variant, "pos": pos, "style": style,
                              "value": value, "decimals": 1 if value != int(value) else 0, "prefix": esc(spec.get("prefix", "")),
                              "suffix": esc(spec.get("suffix", "")), "label": esc(spec.get("label", "")), "thumbs_html": thumbs_html})
+    if kind == "reel":
+        body = str(spec.get("body") or "")
+        # `{{icon:star}}`, `{{icon:ui:phone-call|#fff}}` or `{{icon:google}}` drop an inline SVG (lucide or simple-icons) sized to the parent
+        body = body.replace("★", '<span class="st">' + icon_svg("ui:star", 100) + "</span>")   # the brand font has no star glyph
+        body = re.sub(r"\{\{icon:([\w:-]+)(?:\|([^}]+))?\}\}", lambda m: icon_svg(m.group(1), 100, m.group(2)), body)
+        return fill("reel", {"theme": th, "css": str(spec.get("css") or ""), "body": body,
+                             "top": f"{float(spec.get('top') if spec.get('top') is not None else 0.005):.3f}",
+                             "zone_bottom": f"{float(spec.get('zone_bottom') or 0.33):.3f}"})   # graphics end above the head
     if kind == "step":
         return fill("step", {"theme": th, "size": size, "variant": variant, "pos": pos or "pos-top", "style": style,
                              "number": esc(spec.get("number", "")), "text": esc(spec.get("text", ""))})

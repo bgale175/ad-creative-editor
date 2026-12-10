@@ -14,3 +14,8 @@ Concept type: `new` = a genuinely different concept; `iteration` = a variant of 
 | 2026-11-23 | (engine) | Kill and crown only after 7 days on 7-day rolling numbers, after an account-wide CPM and CTR check; frequency never judged alone. | new | research (Sabri Suby V13, Professor Charley T V14); playbook:evaluation_window, creative_fatigue | Fewer false kills on small samples and seasonal swings. |
 | 2026-11-23 | (engine) | Instant Forms route clear non-fits to a closing screen and verify phones; report cost per qualified lead. | new | research (Ben Heath V12); playbook:instant_form_disqualify | Meta stops optimizing toward junk leads; slower learning accepted only for clear non-fits. |
 | 2026-11-23 | (engine) | A fresh-eyes subagent with no edit history reviews every cut from a review pack before Bruce sees it; a session log records dead ends. | new | research (Mr. Paid Social V17 second-model QA and session logs, free version with Claude) | Fewer defects reach Bruce; repeated mistakes drop. |
+
+## 2026-12-10 - Reel-style graphics are built in-house, no Higgsfield
+- **Decision:** Bruce's three reference reels are code-rendered motion graphics (Remotion, HyperFrames, FFmpeg and Claude Code are named on screen), so the look is built as the `reel` plate type in tools/plates.py, not with Higgsfield or another paid generative tool.
+- **Evidence:** the reels' own on-screen tool names; Ad 1 v5 rendered with the new plates.
+- **Bruce asked:** "do I need to connect Higgsfield and buy credits... If not, prove to me you can do it well." Ad 1 v5 is the proof, waiting for his verdict.

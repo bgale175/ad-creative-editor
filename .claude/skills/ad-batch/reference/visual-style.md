@@ -19,10 +19,10 @@ About 95% of the audience watches on a phone, on Facebook and Instagram Reels, w
 |---|---|---|
 | Top safe zone | 0 to 14% | nothing (Reels UI) |
 | Headline band | 14% to 28% | hook text, then B-roll labels and top callouts |
-| Face band | 28% to 55% | the speaker's eyes at about 40% height (`focus` keeps them there) |
+| Head band | about 37% to 55% | the whole head, hair included, at the full camera frame (`base_zoom: 1.0` on the studio setup). Nothing ever touches it: graphics stay between the top safe line and 33%, captions under the chin (Bruce, 2026-12-10) |
 | Mid band | 42% to 50% | center callouts, picture-in-picture top edge |
 | Lower third | 50% to 55% | name tag, only during the hook |
-| Caption band | 55% to 65% | captions, baseline above the bottom safe zone |
+| Caption band | 55% to 65% | captions under the chin, one line (3 words max per page), baseline above the bottom safe zone |
 | Bottom safe zone | 65% to 100% | nothing (Reels UI, CTA sheet) |
 
 4:5 Feed keeps the same order with smaller safe zones (5% top, 20% bottom).
@@ -33,7 +33,7 @@ About 95% of the audience watches on a phone, on Facebook and Instagram Reels, w
 - Hook headline: 4.6% of frame height, max 7 words, 1 to 2 lines, white on a 60% black box. It must read in one glance at 360 px wide. If it needs three lines, it is too long.
 - Callouts: 5% of frame height, max 4 words, accent box for the number or the offer, dark box for everything else. On screen only while the words are being said (1.5 to 2.5 s).
 - Lower third: 2.8% of frame height, name plus "Auburn, AL", accent box, 2 to 3 s during the hook only.
-- End card: CTA in a pill button (accent), one supporting line, optional promise headline above. Nothing else.
+- No end card (Bruce, 2026-12-10): the ad ends on the spoken CTA; Facebook and Instagram draw their own Learn More button. Labels are 2-3 words, one idea each, above the head.
 - Numbers always read as numerals ("140", "$4,800"), never spelled out, and labeled "(example)" unless real.
 
 ## Motion
@@ -114,3 +114,10 @@ Sabri Suby's barbell (V13): raw native content on one end, big productions on th
 - Zoom past the footage's real resolution (soft face).
 - Music audible over consonants; a hard music stop at the end card.
 - A stock image, an AI-generated person, an emoji, or a flashing color.
+
+## Reel look (Bruce, 2026-12-10, the house style for review-offer ads)
+
+Still camera, `reel` plates above the head (white or dark rounded cards, icon tiles, pills, stars, count-ups), captions
+style `clean`, print fonts only (no serif italic or script anywhere), one soft sound per graphic entrance and a quiet bed.
+Details and the references behind it: brand/DESIGN.md, reference 8. Example EDL: batches/2026-12-10_HSV_reviews/work/edl/AL_reviews_97_dontwanttohear_warning_26s_9x16_v5.yaml.
+

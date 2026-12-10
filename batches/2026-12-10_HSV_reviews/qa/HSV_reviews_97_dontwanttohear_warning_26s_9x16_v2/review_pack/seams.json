@@ -1,0 +1,42 @@
+[
+ {
+  "at": 0.7,
+  "before_db": -49.2,
+  "after_db": -58.7
+ },
+ {
+  "at": 3.06,
+  "before_db": -60.6,
+  "after_db": -65.1
+ },
+ {
+  "at": 6.48,
+  "before_db": -60.1,
+  "after_db": -59.6
+ },
+ {
+  "at": 9.265,
+  "before_db": -32.2,
+  "after_db": -32.2
+ },
+ {
+  "at": 11.46,
+  "before_db": -31.1,
+  "after_db": -38.0
+ },
+ {
+  "at": 17.47,
+  "before_db": -50.5,
+  "after_db": -59.6
+ },
+ {
+  "at": 20.025,
+  "before_db": -48.6,
+  "after_db": -56.0
+ },
+ {
+  "at": 23.565,
+  "before_db": -26.7,
+  "after_db": -39.5
+ }
+]

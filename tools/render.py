@@ -217,14 +217,16 @@ def ratio_of_size(w: int, h: int) -> str:
     return f"{w}:{h}"
 
 
-def crop_box(src_w: int, src_h: int, ratio: str, focus: tuple[float, float], zoom: float) -> tuple[int, int, int, int]:
-    """(w, h, x, y) of the largest `ratio` box in the source, centered on focus, divided by zoom."""
+def crop_box(src_w: int, src_h: int, ratio: str, focus: tuple[float, float], zoom: float,
+             face_y: float = 0.5) -> tuple[int, int, int, int]:
+    """(w, h, x, y) of the largest `ratio` box in the source, divided by zoom, with the focus point at
+    `face_y` of the box height (0.5 = centered; 0.41 puts the face high so captions sit under the chin)."""
     a, b = (int(x) for x in ratio.split(":"))
     cw = min(src_w, src_h * a / b)
     ch = cw * b / a
     cw, ch = cw / max(zoom, 1.0), ch / max(zoom, 1.0)
     x = min(max(focus[0] * src_w - cw / 2, 0), src_w - cw)
-    y = min(max(focus[1] * src_h - ch / 2, 0), src_h - ch)
+    y = min(max(focus[1] * src_h - ch * face_y, 0), src_h - ch)
     return max(2, even(cw)), max(2, even(ch)), even(x), even(y)
 
 
@@ -452,11 +454,11 @@ SETTLE_S = 0.25   # seconds a settle cut takes to come to rest
 
 def video_filters(src_w: int, src_h: int, hdr: bool, ratio: str, out_w: int, out_h: int, fps: int,
                   focus: tuple[float, float], zoom: float, push: float | None, duration: float,
-                  look: dict | None = None, settle: float | None = None) -> str:
+                  look: dict | None = None, settle: float | None = None, face_y: float = 0.5) -> str:
     f = []
     if hdr:
         f.append(HDR_TO_SDR)
-    cw, ch, x, y = crop_box(src_w, src_h, ratio, focus, zoom)
+    cw, ch, x, y = crop_box(src_w, src_h, ratio, focus, zoom, face_y)
     f.append(f"crop={cw}:{ch}:{x}:{y}")
     if push and push > 1.0:
         # Slow push from 1.0 to `push` over the clip: scale grows per frame, a fixed center crop keeps the size.
@@ -507,7 +509,8 @@ def render_segment(clip: dict, t_in: float, t_out: float, out: Path, ratio: str,
         vf = f"[0:v]{vf}[band];[1:v][band]overlay=0:{out_h - band_h}:shortest=1,format=yuv420p"
     else:
         vf = video_filters(src_w, src_h, is_hdr(v), ratio, out_w, out_h, fps, focus,
-                           float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"))
+                           float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"),
+                           float(clip.get("_face_y") or 0.5))
     if timecode_from is not None and font:
         vf += (f",drawtext=fontfile='{font}':text='%{{pts\\:hms\\:{timecode_from:.3f}}}':fontsize={max(18, out_h // 30)}:"
                f"fontcolor=white:box=1:boxcolor=black@0.6:x=10:y=10")
@@ -639,7 +642,7 @@ def seam_audio(pieces: list[dict], total: float, out: Path, half: float) -> bool
         chains.append(f"[{k}:a]{AUD_NORM},atrim=0:{length:.4f},asetpts=PTS-STARTPTS,{fin},{fout},adelay=delays={delay}:all=1[p{k}]")
         k += 1
     mix = "".join(f"[p{i}]" for i in range(k))
-    fc = ";".join(chains) + f";{mix}amix=inputs={k}:normalize=0:duration=longest,apad,atrim=0:{total:.4f}[a]"
+    fc = ";".join(chains) + f";{mix}amix=inputs={k}:normalize=0:duration=longest,apad=pad_dur=2,atrim=0:{total:.4f}[a]"   # pad_dur: an unbounded apad hangs ffmpeg 9 with 3+ inputs (2026-12-10); 2 s of pad, then atrim cuts exact
     run_ffmpeg([*args, "-filter_complex", fc, "-map", "[a]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(out)])
     return True
 
@@ -667,8 +670,14 @@ def apply_editor_defaults(edl: dict, cfg: dict) -> None:
             if c["still"] or "zoom" in c or c.get("push"):
                 last_zoom = None if c["still"] else float(c.get("zoom") or 1.0)
                 continue
-            c["zoom"] = float(e.get("alternate_zoom") or 1.08) if last_zoom == 1.0 else 1.0
+            base = float(edl.get("base_zoom") or 1.0)   # waist-up 4K footage can sit at 1.2 so the face rides high
+            c["zoom"] = round(base * float(e.get("alternate_zoom") or 1.08), 3) if last_zoom == base else base
             last_zoom = c["zoom"]
+    else:
+        # Still camera (Bruce, 2026-12-10: "keep it still, stop doing the zoom-ins"): every clip at the EDL's base framing.
+        for c in clips:
+            if not c["still"] and "zoom" not in c and not c.get("push"):
+                c["zoom"] = float(edl.get("base_zoom") or 1.0)
     auto_t = e.get("auto_tighten", 0.45)
     if auto_t:
         for c in clips:
@@ -683,6 +692,9 @@ def apply_editor_defaults(edl: dict, cfg: dict) -> None:
     for c in clips:
         if c.get("settle") == 0:
             c["_settle"] = None
+    # Where the face sits in the frame (Bruce, 2026-12-10: captions never on the face). Per clip, per EDL, or config.
+    for c in clips:
+        c["_face_y"] = float(c.get("face_y", edl.get("face_y", e.get("face_y", 0.5))))
 
 
 def grid_frames(spec: dict, edl: dict) -> list[str]:
@@ -738,7 +750,8 @@ def plate_specs(edl: dict, cfg: dict) -> list[dict]:
     for co in edl.get("callouts") or []:
         specs.append({"type": "label", "text": str(co["text"]), "at": float(co["at"]), "duration": float(co.get("duration") or 2.0),
                       "position": str(co.get("position") or "center"), "variant": "accent" if co.get("accent") else str(co.get("variant") or "dark"),
-                      "emoji": co.get("emoji", ""), "sfx": co.get("sfx", "pop")})
+                      "emoji": co.get("emoji", ""), "sfx": co.get("sfx", "pop"),
+                      **({"size": float(co["size"])} if co.get("size") else {})})   # font size as a fraction of frame height
     for b in edl.get("broll") or []:
         if b.get("pip") and b.get("still") and b.get("_html_pip"):
             pip = b["pip"]
@@ -757,7 +770,11 @@ def plate_specs(edl: dict, cfg: dict) -> list[dict]:
                 st, (ww, hh) = edl["_stage"], edl["_size"]
                 sp["position"] = f"{(st['y'] + st['h'] / 2) / hh:.3f}"   # centre of the stack layout's stage card
             else:
-                sp["position"] = str(1 - SPLIT_BAND / 2 - 0.5 + 0.03)   # centre of the stage above the speaker band (about 31%)
+                # centre of the stage between the top safe zone (14%) and the speaker band (56.25%), about 35%.
+                # `_center` makes the template centre the card on that line; before 2026-12-10 the number was used
+                # as the card's top edge, so tall cards (compare, card) hung into the band under the captions.
+                sp["position"] = f"{(0.14 + (1 - SPLIT_BAND)) / 2:.3f}"
+                sp["_center"] = True
         specs.append(sp)
     if edl.get("progress_bar"):
         specs.append({"type": "progress", "at": 0.0, "duration": float(edl.get("_total") or 0) or 1.0})
@@ -1098,9 +1115,9 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
             levels.append({"src": m["src"], "at": at, "until": round(until, 3), "gain_db": gain})
             idx += 1
         if len(parts) == 1:
-            achain.append(f"{parts[0]}apad,atrim=0:{total:.3f}[m0]")
+            achain.append(f"{parts[0]}apad=pad_dur=2,atrim=0:{total:.3f}[m0]")
         else:
-            achain.append(f"{''.join(parts)}amix=inputs={len(parts)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[m0]")
+            achain.append(f"{''.join(parts)}amix=inputs={len(parts)}:normalize=0:duration=longest,apad=pad_dur=2,atrim=0:{total:.3f}[m0]")
         timeline["music"] = {"sections": levels, "under_voice_lu": lu if voice_i is not None else None,
                              "voice_lufs": round(voice_i, 1) if voice_i is not None else None}
         if music.get("duck", DEFAULTS["duck"]):
@@ -1422,7 +1439,7 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
             if seam_audio(pieces, total, wav, xf):
                 joined = tmp / "aroll_xf.mp4"
                 run_ffmpeg(["-i", str(aroll), "-i", str(wav), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-shortest", "-movflags", "+faststart", str(joined)])
+                            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(joined)])   # no -shortest: with -c:v copy it cut the last 1-3 frames in decode order (2026-12-10); the wav is already trimmed to total
                 aroll = joined
 
         comp = tmp / "comp.mov"
