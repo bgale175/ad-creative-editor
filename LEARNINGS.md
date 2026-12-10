@@ -14,6 +14,8 @@ Format for each entry:
 - **Price is part of the ad name, early.** `{market}_{offer}_{price}_{angle}_{hooktype}_{length}s_{ratio}_v{n}`, with `noprice` when the ad states none. Files, folders and results all sort by it. (Bruce, 2026-11-17)
 - **Bruce's take picks win** over the selects tool: "keeper" on camera, a pick at the selects gate, or a note in chat. (Bruce, 2026-11-17)
 
+- **One edit approved before any variation (Bruce, 2026-12-10).** Each ad is edited first as one hero in the default combo (Huntsville, $97, "you don't pay", 15+ jobs qualifier) and shown at Gate 6. Only after Bruce says he likes it do the swap takes go in, one dimension at a time, and only the versions a test calls for, never every combination. Any note on a variant goes back into the hero EDL so every version inherits it. Bruce: "will you do one variation at a time to make sure i like the edit before swapping all the different variations"
+
 ## Winning patterns (from live results)
 
 (none yet)
