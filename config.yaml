@@ -14,19 +14,19 @@ business:
   logo: ./brand/logo.png       # optional
 
 offer:
-  name: TBD                    # e.g. "Automated Google Review Engine" or "$0-down contractor website"
-  what_they_get: TBD           # concrete deliverables
-  price: TBD                   # write "undecided" if undecided; ads will then never state a price
-  risk_reversal: TBD           # only what you actually offer (guarantee, no contract, cancel anytime)
-  urgency_or_scarcity: TBD     # only REAL constraints, or "none"
-  conversion_event: TBD        # instant_form_lead | booked_call | landing_page_view
-  destination: TBD             # Instant Form, GHL funnel URL, or booking link
-  crm: TBD                     # e.g. GoHighLevel. Needed for Conversion Leads optimization (lead quality)
+  name: Google review system for contractors   # e.g. "Automated Google Review Engine" or "$0-down contractor website"
+  what_they_get: "Done-for-you Google review requests (3 texts over 7 days after each job, past customers too) and a reply to every review"            # concrete deliverables
+  price: "$97/month, $0 setup"                    # write "undecided" if undecided; ads will then never state a price
+  risk_reversal: "Month to month, no charge until live; refund if zero new reviews in 30 days with 50 customers entered (Terms 7.10); show Details on the page"            # only what you actually offer (guarantee, no contract, cancel anytime)
+  urgency_or_scarcity: none      # only REAL constraints, or "none"
+  conversion_event: booked_call         # instant_form_lead | booked_call | landing_page_view
+  destination: https://auburnseo.com/googlereviews              # Instant Form, GHL funnel URL, or booking link
+  crm: GoHighLevel                      # e.g. GoHighLevel. Needed for Conversion Leads optimization (lead quality)
 
 icp:
   who: Owners of local trade and home-service businesses (plumbers, electricians, HVAC, roofers, landscapers, painters, concrete, cleaning, detailing)
-  market: TBD                  # ONE per batch: "Auburn-Opelika AL" or "Huntsville AL". Never blend.
-  size: TBD                    # owner-operator, 1-10 employees, etc.
+  market: Huntsville AL                   # ONE per batch: "Auburn-Opelika AL" or "Huntsville AL". Never blend.
+  size: "Owner-operated trades doing 15+ jobs a month, with a Google Business Profile"                     # owner-operator, 1-10 employees, etc.
   known_pains: TBD             # what you hear on sales calls, in their exact words
   known_objections: TBD        # "I get work from word of mouth", "tried an agency before", "no time"
 
@@ -87,7 +87,7 @@ edit:                          # defaults for tools/render.py (what an editor do
 data:
   meta_ads_source: TBD         # windsor_mcp | csv
   past_ads_export: ./data/     # CSV exports from Ads Manager if no connector
-  target_cpl: TBD              # your break-even or goal cost per lead, in USD
+  target_cpl: 40               # your break-even or goal cost per lead, in USD
 
 delivery:
   # Where finished ads also get copied after tools/deliver.py sorts them. Google Drive for desktop
