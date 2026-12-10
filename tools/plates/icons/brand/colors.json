@@ -158,5 +158,15 @@
  "zoom": {
   "title": "Zoom",
   "hex": "#0B5CFF"
+ },
+ "openai": {
+  "hex": "#000000",
+  "title": "OpenAI (ChatGPT)",
+  "source": "simple-icons 13, CC0"
+ },
+ "google-g": {
+  "hex": "#4285F4",
+  "title": "Google G full colour",
+  "source": "Google sign-in mark, paths carry their own colours"
  }
 }

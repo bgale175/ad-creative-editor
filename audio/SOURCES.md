@@ -14,3 +14,8 @@ Downloaded 2026-12-10 from Mixkit (mixkit.co), free for commercial use in videos
 | music/mixkit-764.mp3 | 764 Lo-Fi 02 |
 | music/mixkit-766.mp3 | 766 Lo-Fi 04 |
 | music/mixkit-738.mp3 | 738 Hip Hop 02 |
+| sfx/message.wav | 2354 Message pop alert (text arriving) |
+| sfx/key.wav | 2533 Single key type |
+| sfx/typing.wav | 2532 Slow typing on a keyboard (first 1.4 s) |
+| music/mixkit-443.mp3 | 443 Serene View (calm, landing page video) |
+| music/mixkit-175.mp3 | 175 Digital Clouds |
