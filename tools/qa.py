@@ -309,10 +309,13 @@ def sidecar_checks(sidecar: dict, duration: float, ratio: str | None = None) -> 
     else:
         res.append(check("duration for all placements", "PASS" if duration <= MAX_SECONDS_ALL_PLACEMENTS else "WARN",
                          f"{duration:.1f}s (keep under {MAX_SECONDS_ALL_PLACEMENTS}s so every placement is eligible)"))
-    if not any(c.get("src") == "end_card" for c in sidecar.get("clips", [])):
-        res.append(check("end card with CTA", "WARN", "no end_card in the EDL; the last 2-3 s should state the exact action"))
+    # Bruce, 2026-12-10: no outro screen. Facebook and Instagram draw their own Learn More button, so the ad
+    # ends right after the spoken CTA. An end card is the exception now and needs a reason at the gate.
+    if any(c.get("src") == "end_card" for c in sidecar.get("clips", [])):
+        res.append(check("ends on the spoken CTA (no end card)", "WARN",
+                         "end_card present; Bruce wants the ad to end on the spoken CTA (the platform shows the button)"))
     else:
-        res.append(check("end card with CTA", "PASS", "present"))
+        res.append(check("ends on the spoken CTA (no end card)", "PASS", "no outro screen"))
     return res
 
 

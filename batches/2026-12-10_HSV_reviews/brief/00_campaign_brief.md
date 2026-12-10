@@ -23,7 +23,7 @@ Filmed 2026-12-10, Audio Room, Innovation and Research Commons (Auburn Universit
 6. **One approved hero per ad before any variation** (LEARNINGS.md). Variations one dimension at a time, only what a test needs.
 
 ## Edit order and default combo
-Default hero combo: Huntsville, $97, "you don't pay", 15+ jobs qualifier where the script has one.
+Default hero combo (Bruce, 2026-12-10, replaces Huntsville): **Alabama contractors**, $97, "you don't pay", 15+ jobs qualifier where the script has one. No city names on any first-review ad; Huntsville and Auburn are variants only. Ad names start with `AL_`.
 1. Ad 1 hero (Bruce's proven negative hook; camera set-down open). Gate 6 with Bruce.
 2. Ads 2, 3, 5 heroes, then Ad 4 once the tier board and phone inserts exist.
 3. Landing page video (laid back, about 2:30; phone inserts at the form, text, review box and reply; [CUT: DUST] line in, can come out; [CUT: TESTIMONIAL] slot empty).

@@ -42,15 +42,15 @@ footage:
 
 captions:
   engine: html                 # html = browser-rendered word captions (pill, highlight, clean); ass = libass (chunk, highlight, karaoke, reveal, hormozi)
-  style: pill                  # html: pill | highlight | clean | box | word (one word per page, soft shadow). ass: chunk | highlight | karaoke | reveal | hormozi
+  style: clean                 # plain white bold with a soft shadow, like Bruce's reference reels (2026-12-10). html: pill | highlight | clean | box | word (one word per page, soft shadow). ass: chunk | highlight | karaoke | reveal | hormozi
   position: lower              # lower (over the chest, default) | high (above the head, for the one-word style and floating graphics)
   font_name:                   # optional caption-only font family from brand/fonts (e.g. "Anton" for the condensed box look); empty = brand font
-  words_per_chunk_max: 4       # 2-5
+  words_per_chunk_max: 3       # 2-5; 3 keeps a page on one line under the chin (Bruce, 2026-12-10: fewer words, never on the face)
   uppercase: false
   keywords: []                 # words to force-highlight in accent color, e.g. ["reviews", "Huntsville"]
   keywords_neg: []             # pain and cost words shown in red, e.g. ["losing", "cost", "missed"]
   keywords_pos: []             # win and outcome words shown in green, e.g. ["booked", "ranked", "calls"]
-  fixes: {}                    # transcript spelling fixes, e.g. {"auburn seo": "AuburnSEO", "opelika": "Opelika"}
+  fixes: {"ninety seven": "$97"}   # transcript spelling fixes; numbers as numerals (visual-style.md). Swap prices get theirs when used, e.g. {"auburn seo": "AuburnSEO", "opelika": "Opelika"}
   drop_fillers: true           # captions never show um, uh, erm (tools/fillers.py --apply cuts them from the audio too)
 
 audio:
@@ -60,7 +60,7 @@ audio:
   voice_denoise: false         # afftdn noise reduction; only if the room is noisy
   voice_lowpass_hz: 15000      # cut hiss above the voice (the voice lives between about 80 Hz and 12-16 kHz); 0 disables
   voice_compress: light        # light (2:1 at -20 dB) | medium (2.5:1 at -18 dB) | off, if the voice sounds squashed
-  music_under_voice_lu: 20     # a music section without gain_db sits this many LU under the measured voice
+  music_under_voice_lu: 22     # quiet bed (Bruce, 2026-12-10: "a really quiet background audio"); a music section without gain_db sits this many LU under the measured voice
   music_voice_dip_db: 4        # EQ dip around 2 kHz on the music so it never sits on the voice
 
 graphics:                      # motion plates (tools/plates.py), the browser-rendered graphics layer
@@ -75,9 +75,10 @@ edit:                          # defaults for tools/render.py (what an editor do
   snap_cuts: 0.08              # every cut edge moves up to this far to the quietest 10 ms of the waveform, so no word onset or tail is clipped (transcript times drift +/-150 ms)
   snap_floor_db: -40           # what counts as quiet at a cut edge
   audio_crossfade: 0.02        # equal-power audio crossfade at every cut (half-width, seconds): room tone never drops to silence between segments; 0 = old fade-to-silence
-  auto_alternate_zoom: yes     # consecutive talking-head clips alternate 1.0 and alternate_zoom so jump cuts read as intended
+  auto_alternate_zoom: no      # still camera (Bruce, 2026-12-10: "stop making the camera shake... stop doing the zoom-ins"); yes = alternate 1.0 and alternate_zoom on jump cuts
   alternate_zoom: 1.08
-  settle_cuts: 1.04            # every cut after the first opens pushed in by this and settles over 0.25 s; `settle: 0` on a clip disables
+  face_y: 0.41                 # where the face centre sits in a full-frame shot (0.5 = centred). 0.43 keeps captions under the chin and room for a label above the head (Bruce, 2026-12-10); needs zoom room, so waist-up 4K footage uses base_zoom 1.2 in the EDL
+  settle_cuts: 0               # every cut after the first opens pushed in by this and settles over 0.25 s; `settle: 0` on a clip disables
   look: {contrast: 1.03, saturation: 1.06}   # light, consistent grade on A-roll; remove to pass footage through untouched
   split_style: band            # band (full-width speaker band) | panel (rounded inset panel with a brand glow) for `layout: split`
   hook_text_seconds: 3.0       # how long the headline stays on from frame 1

@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><style>{{theme}}
-.cap { position: absolute; left: var(--safe-side); right: var(--safe-side); bottom: calc(var(--safe-bottom) + .02 * var(--H)); height: 0; text-align: center; }
+.cap { position: absolute; left: var(--safe-side); right: var(--safe-side); bottom: calc(var(--safe-bottom) + .004 * var(--H)); height: 0; text-align: center; }
 .page { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; font-size: {{size}}px; font-weight: 800; line-height: 1.22; letter-spacing: -0.01em; color: #fff; text-shadow: 0 2px 2px rgba(0,0,0,.6), 0 0 14px rgba(0,0,0,.45); -webkit-text-stroke: 0px; }
 .page { animation: page-on var(--len) step-end both; animation-fill-mode: none; }
 @keyframes page-on { from { opacity: 1; } to { opacity: 1; } }
@@ -12,6 +12,9 @@
 .style-highlight .w.on { animation-name: w-color; }
 @keyframes w-color { from { color: var(--accent); transform: scale(1.03); } to { color: var(--accent); transform: scale(1.03); } }
 .style-clean .w.on { animation: none; }
+/* clean = Bruce's reference reels: all white, one line, a little smaller (2026-12-10) */
+.style-clean .w.key, .style-clean .w.key.neg, .style-clean .w.key.pos { color: #fff; }
+.style-clean .page { font-size: calc({{size}}px * .86); }
 .w.key { color: var(--accent); }
 .w.key.neg { color: #ff5c5c; } .w.key.pos { color: #3ddc84; }
 .style-pill .w.key { color: #fff; }

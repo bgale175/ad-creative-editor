@@ -36,7 +36,7 @@ Prose scripts may carry visual cues in brackets inside the VO line: `[SCREEN: a 
 - B-roll and screen recordings show what the VO says ("a text goes out" -> show the phone receiving it).
 - Real footage and real client screenshots over stock. No AI-generated people, and nothing synthetic presented as real.
 - Speaker's face on screen in the hook and the CTA.
-- Final 2-3s: CTA card in brand colors with the exact action ("Tap Learn More") and, if relevant, the local identifier ("Huntsville contractors"). The card's text sits inside the safe zone.
+- The ad ends on the spoken CTA, face on screen, no end card or outro (Bruce, 2026-12-10: the platform shows its own button). `end_card` stays in the engine for long-form only.
 
 ## The EDL is the edit
 

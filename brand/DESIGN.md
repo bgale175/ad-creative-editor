@@ -302,3 +302,22 @@ What the finished short looks like, and what was built:
 
 Not adopted: Higgsfield and any AI-generated second angle or person; his exact full-frame proportions (they put text and
 the face under the Reels UI); copying a real app's interface for the typing card (ours is generic).
+
+## Reference 8 (2026-12-10): three creator reels Bruce sent (Instagram, AI-video-editing tutorials)
+
+Watched by seeking through each reel in Chrome; no media saved. Links are in the Ad 1 session (batch 2026-12-10_HSV_reviews).
+They were made with code-rendered motion graphics (two name Remotion, HyperFrames, FFmpeg and Claude Code on screen), not
+generative AI video, so this engine's HTML plates can match them; Higgsfield is not needed for this look.
+
+What they share:
+- **Still camera.** Talking head with no punch-ins; motion comes only from graphics popping in.
+- **Graphics above the head or in the top half:** white cards with a soft shadow, dark translucent app-window cards with
+  three dots, rounded app-icon tiles in a row, small pills (dark, white, lime), checklists with glowing lime dots, a row of
+  thumbnails with view counts, a bold headline with one accent word (their accent is an italic serif; Bruce rejected cursive,
+  so ours is the same print font in warm orange).
+- **Captions:** plain white bold, sentence case, 2-4 words, soft shadow, no boxes, at the chin-to-chest line.
+- **One idea per graphic, very few words.** Each graphic lands on the word that names it.
+- Reel 1 also uses a split layout (cream grid-paper stage with flat icons on top, speaker below) for the how-to section.
+
+Adopted: the `reel` plate type (tools/plates/reel.html: wc / dc cards, pill, tile, stars, bubble, dot, count-ups, a head
+guard that shrinks any graphic that would reach the head), caption style `clean` as the default, still camera defaults.
