@@ -36,3 +36,7 @@ Launch plan (AuburnSEO filming-plan.md section 3): 4 ads live at $30 to $40 a da
 - Ad 3: labels One, Two, Three on screen; the 89% stat during Three. About 40 s.
 - Ad 4: split screen, Bruce on top (selfie), tier board below, each tile drops into its tier as he says it. About 55 s. Needs the tier board recording first.
 - Ad 5: "Details on the page" on screen the whole time. About 40 s.
+
+## Where the files live (Bruce, 2026-12-10)
+- Raw footage: Google Drive, My Drive > AuburnSEO > Ads > Reviews Campaign 12-10-26 (on the Mac: `~/Library/CloudStorage/GoogleDrive-*/My Drive/AuburnSEO/Ads/Reviews Campaign 12-10-26`). Copy it into `raw/2026-12-10/` before editing; never edit from the Drive folder and never change the Drive originals. After copying, check the file count matches and every file opens with ffprobe (an upload still in progress shows up missing or short).
+- Finished ads: `tools/deliver.py` copies them to `.../Reviews Campaign 12-10-26/Finished ads/<batch id>/` (config `delivery.copy_to`).

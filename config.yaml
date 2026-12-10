@@ -94,7 +94,7 @@ delivery:
   # shows Drive as a folder on the Mac; the * matches the account folder so no email lives here.
   # Only exports, statics and MANIFEST.csv go; raw footage and work files never leave the repo.
   # Leave empty to keep everything in batches/<id>/deliver only.
-  copy_to: "~/Library/CloudStorage/GoogleDrive-*/My Drive/AuburnSEO Ads"   # Bruce, 2026-12-10: finished ads also go to Google Drive
+  copy_to: "~/Library/CloudStorage/GoogleDrive-*/My Drive/AuburnSEO/Ads/Reviews Campaign 12-10-26/Finished ads"   # Bruce, 2026-12-10: next to the raw footage folder
 
 batch_defaults:
   number_of_finished_ads: 6    # 5-10 genuinely different concepts
