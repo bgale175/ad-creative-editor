@@ -35,7 +35,7 @@ had im i'm you're it's that's dont don't""".split())
 
 PAUSE_BREAK = 0.35   # seconds of silence that forces a new chunk
 MAX_LINE_CHARS = 16  # per line, before wrapping to a second line
-HOLD_GAP = 0.25      # gaps shorter than this are bridged so captions do not flicker
+HOLD_GAP = 0.4       # gaps shorter than this are bridged so captions do not flicker (0.25 left "hear this." up 0.3 s on Ad 1, 2026-12-10)
 STYLES = ("chunk", "highlight", "karaoke", "reveal", "hormozi")
 POP = r"{\fscx108\fscy108\t(0,90,\fscx100\fscy100)}"  # 90 ms settle, read as a beat not a bounce
 
@@ -82,7 +82,11 @@ def apply_fixes(words: list[dict], fixes: dict) -> list[dict]:
     return out
 
 
-def chunk(words: list[dict], max_words: int) -> list[list[dict]]:
+def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_page: float = 0.35) -> list[list[dict]]:
+    """Caption pages. `max_chars` keeps every page on one line (Bruce, 2026-12-10: a two-line page sat higher and covered his
+    chin); with it, a page shorter than `min_page` seconds joins its neighbour when the pair still fits, so pages never flash."""
+    if max_chars:
+        return _chunk_one_line(words, max_words, max_chars, min_page)
     chunks, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
@@ -94,6 +98,48 @@ def chunk(words: list[dict], max_words: int) -> list[list[dict]]:
         if len(cur) >= max_words or ends_sentence or pause or too_long or nxt is None:
             chunks.append(cur)
             cur = []
+    return chunks
+
+
+def _chunk_one_line(words: list[dict], max_words: int, max_chars: int, min_page: float) -> list[list[dict]]:
+    chunks, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        chars = len(" ".join(x["word"] for x in cur))
+        ends_sentence = w["word"][-1] in ".?!,;:"
+        pause = nxt is not None and nxt["start"] - w["end"] >= PAUSE_BREAK
+        too_long = nxt is not None and chars + 1 + len(nxt["word"]) > max_chars
+        if len(cur) >= max_words or ends_sentence or pause or too_long or nxt is None:
+            chunks.append(cur)
+            cur = []
+
+    def span(c):   # time on screen, the same way page_end measures it
+        k = chunks.index(c)
+        return page_end(chunks, k) - c[0]["start"]
+
+    def fits(a, b):   # never join across the end of a sentence
+        return (a[-1]["word"][-1] not in ".?!" and len(" ".join(x["word"] for x in a + b)) <= max_chars
+                and len(a) + len(b) <= max_words + 1)
+
+    i = 0
+    while i < len(chunks):
+        if span(chunks[i]) < min_page and len(chunks) > 1:
+            if i + 1 < len(chunks) and fits(chunks[i], chunks[i + 1]):
+                chunks[i:i + 2] = [chunks[i] + chunks[i + 1]]
+                continue
+            if i > 0 and fits(chunks[i - 1], chunks[i]):
+                chunks[i - 1:i + 1] = [chunks[i - 1] + chunks[i]]
+                i -= 1
+                continue
+            nxt = chunks[i + 1] if i + 1 < len(chunks) else None
+            if nxt and len(nxt) > 1 and fits(chunks[i], nxt[:1]) and nxt[-1]["end"] - nxt[1]["start"] >= min_page:
+                chunks[i], chunks[i + 1] = chunks[i] + nxt[:1], nxt[1:]   # borrow the next word: "for you in a / short video."
+            elif i > 0 and len(chunks[i - 1]) > 1 and fits(chunks[i - 1][-1:], chunks[i]) \
+                    and chunks[i - 1][-1]["start"] - chunks[i - 1][0]["start"] >= min_page:
+                chunks[i] = chunks[i - 1][-1:] + chunks[i]                 # borrow the previous word
+                chunks[i - 1] = chunks[i - 1][:-1]
+        i += 1
     return chunks
 
 

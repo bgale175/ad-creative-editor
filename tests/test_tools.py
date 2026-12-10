@@ -1278,3 +1278,12 @@ def test_reel_plate_builds_with_icons_stars_and_head_guard():
     assert "0.330 * H" in page                                                # graphics end above the head by default
     assert "font-style: italic" not in page.split(".hl i")[1].split("}")[0]  # no cursive accent (Bruce, 2026-12-10)
     assert plates.region_of({"type": "reel"}) == "top"
+
+
+def test_one_line_caption_pages_do_not_flash_or_cross_sentences():
+    w = lambda word, a, b: {"word": word, "start": a, "end": b}
+    words = [w("Alabama", .11, .55), w("contractors", .57, 1.19), w("don't", 1.29, 1.45), w("want", 1.47, 1.61), w("to", 1.63, 1.73),
+             w("hear", 1.75, 1.87), w("this.", 1.91, 2.05), w("company", 2.37, 2.6), w("down", 2.6, 2.8), w("the", 2.8, 2.93)]
+    pages = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20)]
+    assert pages[0] == "Alabama contractors" and all(len(p) <= 20 for p in pages)
+    assert "hear this." in pages and not any("this. company" in p for p in pages)
