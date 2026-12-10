@@ -14,6 +14,10 @@ Format for each entry:
 - **Price is part of the ad name, early.** `{market}_{offer}_{price}_{angle}_{hooktype}_{length}s_{ratio}_v{n}`, with `noprice` when the ad states none. Files, folders and results all sort by it. (Bruce, 2026-11-17)
 - **Bruce's take picks win** over the selects tool: "keeper" on camera, a pick at the selects gate, or a note in chat. (Bruce, 2026-11-17)
 
+- **One edit approved before any variation (Bruce, 2026-12-10).** Each ad is edited first as one hero in the default combo (Huntsville, $97, "you don't pay", 15+ jobs qualifier) and shown at Gate 6. Only after Bruce says he likes it do the swap takes go in, one dimension at a time, and only the versions a test calls for, never every combination. Any note on a variant goes back into the hero EDL so every version inherits it. Bruce: "will you do one variation at a time to make sure i like the edit before swapping all the different variations"
+
+- **Bruce marks bad takes, not good ones (Bruce, 2026-12-10 shoot).** On the Dec 10 shoot he did not say "keeper". He said "no" or "nope", either cutting into a line or right after finishing it, to mean "reject that take, I'm redoing the line". So: any take followed or cut off by a stand-alone "no"/"nope" is rejected; a take with no "no"/"nope" after it counts as approved, and when a line has several approved takes, prefer the last one before he moved on. Script words are not marks: "No setup fee. No contract." and "you don't pay" are lines, not rejections. Strip every "no"/"nope" mark out of the audio and captions.
+
 ## Winning patterns (from live results)
 
 (none yet)
