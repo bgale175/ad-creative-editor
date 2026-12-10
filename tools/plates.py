@@ -70,7 +70,7 @@ ENTRANCE_SFX = {"label": "pop", "stat": "ding", "compare": "pop", "card": "pop",
                 "step": "click", "grid": "pop", "before_after": "thud", "chips": "click", "frame_label": "click",
                 "takeover": "thud", "strike": "pop", "progress": None, "backdrop": None, "words": "click", "toast": "pop",
                 "fan": "swipe", "steps": "click", "timer": "click", "quote": "pop", "files": "pop", "tracks": "click", "bezel": None, "post": None,
-                "reel": "pop", "icons": "pop", "counter": "ding", "calendar": "click", "platforms": "pop", "typing": "click", "choices": "click", "network": "pop"}
+                "reel": None, "icons": "pop", "counter": "ding", "calendar": "click", "platforms": "pop", "typing": "click", "choices": "click", "network": "pop"}
 REGION = {"top": "top", "center": "center", "lower": "lower"}
 PAPER_BG = "#f3f0ea"    # cream dotted-grid sheet (reference 4)
 PAPER_INK = "#4a1c1c"   # the deep maroon type on it

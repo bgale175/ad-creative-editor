@@ -2,7 +2,7 @@
 
 Automated checks below. MANUAL rows must be checked by eye in each ad's folder and marked in this file before delivery.
 
-## AL_reviews_97_dontwanttohear_warning_26s_9x16_v5.mp4
+## AL_reviews_97_dontwanttohear_warning_26s_9x16_v6.mp4
 
 | check | status | detail |
 |---|---|---|
@@ -21,7 +21,7 @@ Automated checks below. MANUAL rows must be checked by eye in each ad's folder a
 | name follows the convention | PASS | market_offer_price_angle_hooktype_Ns_ratio_vN |
 | length vs name | PASS | 25.70s vs 26s in filename |
 | integrated loudness | PASS | -14.3 LUFS (target -14.0 +/-1) |
-| true peak | PASS | -1.7 dBTP (max -1.0) |
+| true peak | PASS | -1.9 dBTP (max -1.0) |
 | black frames | PASS | none |
 | sound in first 0.5s | PASS | ok |
 | one graphic per region at a time | PASS | ok |
@@ -41,8 +41,8 @@ Automated checks below. MANUAL rows must be checked by eye in each ad's folder a
 | cut lands in speech | PASS | ok: every cut sits in a pause |
 | no repeated words across cuts | PASS | ok |
 | pacing: a visual change every few seconds | PASS | 15 visual events before the end card, 0.58 per second |
-| sound effects not too busy | WARN | 13 effects is more than 1 per 2 s; cut the ones that do not mark a real event |
-| music level relative to the voice | PASS | bed set 22 LU under the voice (measured voice -22.5 LUFS) |
+| sound effects not too busy | PASS | 5 effects, 0.19 per second |
+| music level relative to the voice | PASS | bed set 20 LU under the voice (measured voice -22.5 LUFS) |
 | Contact sheet: no black frames, flashes, cropped faces, leftover timecode or watermarks | MANUAL | look at the images in this folder |
 | Safe-zone frames: every caption, headline, logo and CTA sits outside the red areas | MANUAL | look at the images in this folder |
 | First frame works as a still: clear subject, readable hook text, would stop a scroll | MANUAL | look at the images in this folder |

@@ -60,7 +60,7 @@ audio:
   voice_denoise: false         # afftdn noise reduction; only if the room is noisy
   voice_lowpass_hz: 15000      # cut hiss above the voice (the voice lives between about 80 Hz and 12-16 kHz); 0 disables
   voice_compress: light        # light (2:1 at -20 dB) | medium (2.5:1 at -18 dB) | off, if the voice sounds squashed
-  music_under_voice_lu: 22     # quiet bed (Bruce, 2026-12-10: "a really quiet background audio"); a music section without gain_db sits this many LU under the measured voice
+  music_under_voice_lu: 20     # quiet bed (Bruce, 2026-12-10: "a really quiet background audio" at 22, then "ever so slightly louder" on Ad 1 v5); a music section without gain_db sits this many LU under the measured voice
   music_voice_dip_db: 4        # EQ dip around 2 kHz on the music so it never sits on the voice
 
 graphics:                      # motion plates (tools/plates.py), the browser-rendered graphics layer
