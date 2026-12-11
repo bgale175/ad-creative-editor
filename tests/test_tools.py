@@ -1287,3 +1287,13 @@ def test_one_line_caption_pages_do_not_flash_or_cross_sentences():
     pages = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20)]
     assert pages[0] == "Alabama contractors" and all(len(p) <= 20 for p in pages)
     assert "hear this." in pages and not any("this. company" in p for p in pages)
+
+
+def test_caption_phrase_breaks_move_dangling_connectors():
+    w = lambda word, a, b: {"word": word, "start": a, "end": b}
+    words = [w("reply", 0.0, .3), w("to", .3, .45), w("every", .5, .8), w("single", .85, 1.15), w("review", 1.2, 1.55),
+             w("for", 1.55, 1.8), w("you.", 1.8, 2.3)]
+    plain = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20)]
+    smart = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20, phrase_breaks=True)]
+    assert plain == ["reply to every", "single review for", "you."]          # the approved default is unchanged
+    assert smart[-1] == "for you." and not any(p.endswith(" for") for p in smart) and all(len(p) <= 20 for p in smart)

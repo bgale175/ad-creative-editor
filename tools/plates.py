@@ -561,7 +561,8 @@ def captions_html(spec: dict, th: str, size: int) -> str:
         page = fill("captions", {"theme": th, "size": size, "style": style, "uc": "", "position": "", "pages_html": ""})
         return re.sub(r'<div class="cap [^"]*">\s*</div>', "\n".join(htmls), page, count=1)
     one_line = spec.get("max_chars") or (20 if style == "clean" else None)   # clean pages stay on one line (Bruce, 2026-12-10)
-    chunks = cap.chunk(words, 1 if style in ("word", "chip") else int(spec.get("max_words") or 4), max_chars=one_line)
+    chunks = cap.chunk(words, 1 if style in ("word", "chip") else int(spec.get("max_words") or 4), max_chars=one_line,
+                       phrase_breaks=bool(spec.get("phrase_breaks")))
     pages = []
     for n, c in enumerate(chunks):
         start, end = c[0]["start"], cap.page_end(chunks, n)

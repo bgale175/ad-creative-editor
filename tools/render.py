@@ -866,7 +866,8 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
     accent = "0x" + colors.get("accent", "#E55B13").lstrip("#")
     inputs = ["-i", str(aroll)]
     vchain, timeline = [], {"name": edl["name"], "ratio": ratio, "size": [out_w, out_h], "fps": fps,
-                            "duration": total, "clips": edl["_timeline_clips"], "broll": [], "graphics": []}
+                            "duration": total, "clips": edl["_timeline_clips"], "broll": [], "graphics": [],
+                            "allow_repeats": list(edl.get("allow_repeats") or [])}   # scripted repeats QA must not call a retake
     idx = 1
     cur = "[0:v]"
     n_insets = sum(1 for b in (edl.get("broll") or []) if b.get("speaker_inset") and not b.get("pip"))
@@ -1231,13 +1232,15 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
             "max_words": 1 if style in ("word", "chip") else (3 if style == "duo" else max(2, min(5, int(c.get("words_per_chunk_max") or 4)))), "uppercase": bool(c.get("uppercase")),
             "position": str(edl.get("caption_position") or ("seam" if edl.get("_stage") else None) or c.get("position") or "lower"), "duration": total,
             "hook_until": float(edl.get("hook_text_seconds") or DEFAULTS["hook_text_seconds"]) if edl.get("hook_text") else 0.0,
-            "style_ranges": edl.get("caption_sections")}
+            "style_ranges": edl.get("caption_sections"),
+            "phrase_breaks": bool(edl.get("caption_phrase_breaks", c.get("phrase_breaks")))}   # pages break at phrase edges
     r = pl.Renderer(out_w, out_h)
     try:
         r.render_mov(pl.build_html(spec, out_w, out_h, cfg), total, fps, out)
     finally:
         r.close()
-    chunks = cap.chunk(words, spec["max_words"], max_chars=20 if style == "clean" else None)   # same pages as the plate
+    chunks = cap.chunk(words, spec["max_words"], max_chars=20 if style == "clean" else None,
+                       phrase_breaks=spec["phrase_breaks"])   # same pages as the plate
     return [{"start": ch[0]["start"], "end": cap.page_end(chunks, n), "text": " ".join(w["word"] for w in ch)} for n, ch in enumerate(chunks)]
 
 

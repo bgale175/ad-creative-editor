@@ -35,6 +35,10 @@ Format for each entry:
 - **Each ad looks genuinely different (Bruce, 2026-12-10).** Graphics and sounds may repeat, but each ad gets its own song, its own card style and accent colour (Ad 1 white cards and orange, Ad 2 dark glass and lime, Ad 3 brand blue with numbered steps) and at least two graphic types the others do not use. Real logos when a platform is named (full-colour Google G, ChatGPT/OpenAI mark: tools/plates/icons/brand).
 - **Measure the head per clip (2026-12-10, Ad 3).** Framing changes between clips: IMG_6976/6977 put the hair top near 35-37%, IMG_6979 near 32%. Measure on a rendered frame (the storyboard tiles exaggerated it), from every take, before placing graphics and set `zone_bottom` on each `reel` plate to sit above that clip's head.
 - **Get what helps from the web (Bruce, 2026-12-10).** He gave blanket permission to pull logos, sounds and songs through his browser when they make an ad look or convert better. Log every file in audio/SOURCES.md or the icon folder with its licence.
+- **Caption pages break at phrase edges (2026-12-10, Ad 5; follows Bruce's "make sure all the auto captions flow well").** A page should not end on a word that belongs to the next phrase ("single review for / you."). Set `caption_phrase_breaks: true` in the EDL: a trailing connector (a, the, for, to, your, you, every...) moves to the next page when it fits. Off by default so the approved Ad 1 v7 captions do not change on a re-render.
+- **Scripted repeats (2026-12-10, Ad 5).** "More reviews, more calls. More calls, more jobs." is a written line, not a leftover retake. List such phrases under `allow_repeats:` in the EDL so QA does not fail them.
+- **A graphic that lands on the last word of a line needs time (2026-12-10, Ad 5).** The "jobs" tile popped 0.5 s before its plate ended and flashed by. Let the plate run through the pause after the line (at least 1 s after its last element appears).
+- **When a pause is trimmed, every later plate and sound moves too (2026-12-10, Ad 5).** Re-run the timeline (scratch `tl.py`, or read the render's clip map) and shift the `at:` values after the trim.
 
 ## Winning patterns (from live results)
 

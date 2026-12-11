@@ -487,6 +487,8 @@ def seam_checks(path: Path, sidecar: dict) -> list[dict]:
                     bg2 = [re.sub(r"[^\w']", "", w["word"]).lower() for w in after[:2]]
                     if bg1 == bg2 and any(len(x) >= 3 for x in bg1):
                         dups.append(f"'{' '.join(bg1)}' at {t:.2f}s")
+        allowed = [str(a).lower() for a in (sidecar.get("allow_repeats") or [])]   # scripted repeats, listed in the EDL
+        dups = [d for d in dups if not any(f"'{a}'" in d for a in allowed)]
         res.append(check("no repeated words across cuts", "PASS" if not dups else "FAIL",
                          "ok" if not dups else "a retake survived: " + "; ".join(dups[:5])))
     return res
