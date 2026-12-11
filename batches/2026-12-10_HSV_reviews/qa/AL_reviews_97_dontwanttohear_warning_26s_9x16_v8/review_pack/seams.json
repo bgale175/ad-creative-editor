@@ -1,0 +1,37 @@
+[
+ {
+  "at": 2.18,
+  "before_db": -36.4,
+  "after_db": -34.7
+ },
+ {
+  "at": 5.6,
+  "before_db": -34.8,
+  "after_db": -34.3
+ },
+ {
+  "at": 8.385,
+  "before_db": -31.1,
+  "after_db": -31.4
+ },
+ {
+  "at": 10.58,
+  "before_db": -30.4,
+  "after_db": -37.3
+ },
+ {
+  "at": 16.59,
+  "before_db": -22.7,
+  "after_db": -32.6
+ },
+ {
+  "at": 19.145,
+  "before_db": -42.7,
+  "after_db": -44.2
+ },
+ {
+  "at": 22.685,
+  "before_db": -26.6,
+  "after_db": -38.8
+ }
+]

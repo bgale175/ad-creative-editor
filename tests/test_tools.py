@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import re
 import subprocess
 import sys
@@ -1280,6 +1281,24 @@ def test_reel_plate_builds_with_icons_stars_and_head_guard():
     assert plates.region_of({"type": "reel"}) == "top"
 
 
+def test_a_graphic_too_tall_for_the_space_above_the_head_reports_its_shrink(tmp_path):
+    # A card taller than the zone above the head is scaled down to fit; the renderer reports by how much so the render can warn
+    # (2026-12-11: five cards were drawn at 61 to 75% size and nobody saw it).
+    import plates
+    cfg = common.load_config()
+    r = plates.Renderer(540, 960)
+    try:
+        small = plates.build_html({"type": "reel", "duration": 0.2, "body": '<div class="pill">ok</div>'}, 540, 960, cfg)
+        r.render_mov(small, 0.2, 5, tmp_path / "small.mov")
+        assert r.last_fit == 1.0
+        rows = "".join('<div class="pill">row</div>' for _ in range(12))
+        tall = plates.build_html({"type": "reel", "duration": 0.2, "body": rows}, 540, 960, cfg)
+        r.render_mov(tall, 0.2, 5, tmp_path / "tall.mov")
+        assert r.last_fit < 0.85
+    finally:
+        r.close()
+
+
 def test_one_line_caption_pages_do_not_flash_or_cross_sentences():
     w = lambda word, a, b: {"word": word, "start": a, "end": b}
     words = [w("Alabama", .11, .55), w("contractors", .57, 1.19), w("don't", 1.29, 1.45), w("want", 1.47, 1.61), w("to", 1.63, 1.73),
@@ -1390,3 +1409,107 @@ def test_learn_more_stays_on_one_caption_page():
     assert any("Learn More" in p for p in pages), pages
     assert all(len(p) <= 20 for p in pages), pages
     assert " ".join(pages) == " ".join(said)
+
+
+def test_graphic_colours_survive_the_encode(footage):
+    """A flat brand-colour card must play back in that colour. Phones read HD video as BT.709; ffmpeg's default RGB to YUV
+    matrix is BT.601, which turned emerald #16A34A into #0B9048 and orange #E55B13 into #F2640E on the 2026-12-10 batch."""
+    edl = footage / "work" / "edl" / "CL_offer_noprice_angle_hook_3s_9x16_v1.yaml"
+    edl.write_text("""
+name: CL_offer_noprice_angle_hook_3s_9x16_v1
+caption_style: clean
+clips:
+  - {src: raw/landscape.mp4, in: 0.0, out: 3.0, tighten: 0}
+plates:
+  - type: reel
+    at: 0.0
+    duration: 2.8
+    sfx: null
+    body: '<div style="display:flex;gap:0"><div style="width:calc(34*var(--u));height:calc(13*var(--u));background:#16A34A"></div><div style="width:calc(34*var(--u));height:calc(13*var(--u));background:#E55B13"></div></div>'
+""")
+    final = render.render(edl, None, "source", proxy=False, keep_tmp=False, out_dir=None)
+    v = next(s for s in common.probe(final)["streams"] if s["codec_type"] == "video")
+    assert v.get("color_space") == "bt709" and v.get("color_primaries") == "bt709" and v.get("color_transfer") == "bt709", v
+    png = final.parent / "colour_probe.png"
+    ff("-ss", "1.5", "-i", str(final), "-frames:v", "1", "-update", "1",
+       "-vf", "scale=in_color_matrix=bt709:in_range=tv,format=rgb24", str(png))
+    from PIL import Image
+    im = Image.open(png).convert("RGB")
+    w, h = im.size
+    # the two blocks sit side by side in the graphics band above the head; find them by scanning that band
+    band = [(x, y) for y in range(int(h * 0.14), int(h * 0.34), 6) for x in range(int(w * 0.1), int(w * 0.9), 6)]
+    def close(px, want):
+        return max(abs(a - b) for a, b in zip(px, want)) <= 8
+    green = [p for p in band if close(im.getpixel(p), (0x16, 0xA3, 0x4A))]
+    orange = [p for p in band if close(im.getpixel(p), (0xE5, 0x5B, 0x13))]
+    assert len(green) > 20 and len(orange) > 20, (len(green), len(orange), [im.getpixel(p) for p in band[::400]])
+
+
+def test_cuts_are_frame_exact_and_picture_follows_the_voice(footage):
+    """Every output frame shows the source moment the voice timeline is at (within half a frame) and no frame repeats.
+
+    The source carries its frame number in the picture (rows above y = N are white), with a small start offset so the first
+    frame after each cut point never sits exactly on it, like a phone clip. Before 2026-12-11 a take whose first frame came a
+    few ms after the cut started a frame late and a frame short, the join padded seams with repeated frames, and the picture
+    ran up to 3 frames (100 ms) behind the voice on the 2026-12-10 batch."""
+    src = footage / "raw" / "counter.mp4"
+    if not src.exists():
+        ff("-f", "lavfi", "-i", "color=c=black:s=640x360:r=30:d=9,format=gray,geq=lum='if(lt(Y,N),255,0)'",
+           "-f", "lavfi", "-i", "sine=frequency=300:sample_rate=48000:duration=9",
+           "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest",
+           "-output_ts_offset", "0.012", str(src))
+    edl = footage / "work" / "edl" / "CL_offer_noprice_exact_hook_5s_9x16_v1.yaml"
+    cuts = [(1.017, 2.350), (4.511, 5.900), (7.260, 8.000), (2.983, 3.5)]
+    edl.write_text("name: CL_offer_noprice_exact_hook_5s_9x16_v1\ncaption_style: clean\nclips:\n" + "".join(
+        f"  - {{src: raw/counter.mp4, in: {a}, out: {b}, tighten: 0, snap: 0, focus: [0.5, 0.5], zoom: 1.0}}\n" for a, b in cuts))
+    final = render.render(edl, None, None, proxy=False, keep_tmp=False, out_dir=None)
+    v = next(s for s in common.probe(final)["streams"] if s["codec_type"] == "video")
+    raw = subprocess.run([FF, "-nostdin", "-v", "error", "-i", str(final), "-vf", "crop=iw*0.2:ih:iw*0.4:0,scale=1:360",
+                          "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    shown = [sum(1 for px in raw[i:i + 360] if px > 128) for i in range(0, len(raw), 360)]   # source frame number per output frame
+    total = sum(b - a for a, b in cuts)
+    assert abs(len(shown) - total * 30) <= 1.01 and v["avg_frame_rate"] == "30/1", (len(shown), total, v["avg_frame_rate"])
+    t, worst, repeats = 0.0, 0.0, 0
+    for a, b in cuts:
+        for n in range(math.ceil(t * 30 - 1e-6), math.ceil((t + b - a) * 30 - 1e-6)):
+            if n >= len(shown):
+                break
+            want = (a + n / 30 - t - 0.012) * 30          # the source frame number the voice is at
+            worst = max(worst, abs(shown[n] - want))
+            if n and shown[n] == shown[n - 1]:
+                repeats += 1
+        t += b - a
+    assert repeats == 0, " ".join(map(str, shown))
+    assert worst <= 0.5 + 0.35, (worst, " ".join(map(str, shown)))   # half a frame of timing, plus rounding in the read-back
+    # The audio ends with the picture (loudnorm pads to 100 ms blocks; the render trims it back to the timeline).
+    au = next(s for s in common.probe(final)["streams"] if s["codec_type"] == "audio")
+    assert abs(float(au["duration"]) - float(v["duration"])) <= 1 / 30 + 0.03, (au["duration"], v["duration"])
+
+
+def test_caption_pages_can_be_set_by_hand():
+    """`caption_pages` in the EDL fixes the breaks of one line and leaves the rest alone ("reviews in 30 / days or" split
+    the number from its unit on the 2026-12-10 batch)."""
+    txt = "I will get you more Google reviews in 30 days or you don't pay me. Here's why that's money."
+    words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, w in enumerate(txt.split())]
+    auto = [" ".join(w["word"] for w in c) for c in captions.chunk(words, 4, max_chars=20, phrase_breaks=True)]
+    captions.FORCED_PAGES = ["you more | Google reviews | in 30 days | or you don't pay me."]
+    try:
+        pages = [" ".join(w["word"] for w in c) for c in captions.chunk(words, 4, max_chars=20, phrase_breaks=True)]
+    finally:
+        captions.FORCED_PAGES = []
+    assert "in 30 days" in pages and "or you don't pay me." in pages and "Google reviews" in pages, pages
+    assert " ".join(pages) == txt and " ".join(auto) == txt
+    assert pages[-1] == auto[-1]          # the line after the forced run keeps its automatic page
+
+
+def test_caption_page_leaves_at_the_cut():
+    """The last page of a take ends at the cut, not on the first frames of the next take."""
+    words = [{"word": "hear", "start": 1.0, "end": 1.2}, {"word": "this.", "start": 1.25, "end": 1.6},
+             {"word": "The", "start": 1.9, "end": 2.0}, {"word": "company", "start": 2.05, "end": 2.4}]
+    pages = captions.chunk(words, 4, max_chars=20)
+    assert captions.page_end(pages, 0) == 1.9            # no cut known: holds to the next page
+    captions.CUTS = [1.75]
+    try:
+        assert captions.page_end(pages, 0) == 1.75
+    finally:
+        captions.CUTS = []

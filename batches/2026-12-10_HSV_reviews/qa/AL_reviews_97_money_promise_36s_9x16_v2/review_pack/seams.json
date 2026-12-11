@@ -1,0 +1,52 @@
+[
+ {
+  "at": 5.52,
+  "before_db": -43.3,
+  "after_db": -44.7
+ },
+ {
+  "at": 7.23,
+  "before_db": -44.4,
+  "after_db": -44.3
+ },
+ {
+  "at": 12.39,
+  "before_db": -49.7,
+  "after_db": -48.9
+ },
+ {
+  "at": 13.99,
+  "before_db": -43.7,
+  "after_db": -44.3
+ },
+ {
+  "at": 14.785,
+  "before_db": -51.6,
+  "after_db": -54.6
+ },
+ {
+  "at": 15.495,
+  "before_db": -38.4,
+  "after_db": -38.8
+ },
+ {
+  "at": 16.195,
+  "before_db": -48.8,
+  "after_db": -54.0
+ },
+ {
+  "at": 22.695,
+  "before_db": -33.5,
+  "after_db": -33.5
+ },
+ {
+  "at": 25.245,
+  "before_db": -41.7,
+  "after_db": -40.6
+ },
+ {
+  "at": 30.335,
+  "before_db": -35.6,
+  "after_db": -36.6
+ }
+]

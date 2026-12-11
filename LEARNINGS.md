@@ -59,6 +59,24 @@ Format for each entry:
 - **Place graphics from `tools/timeline.py`, not from a render (2026-12-10).** It prints where every clip and word lands for an EDL in seconds, with the same pause trimming and cut snapping as the render. Use it before the first render and after any change to a clip.
 - **Split layouts must not blink at a cut (2026-12-10, engine).** A take whose first frame lands a few ms after its seek point left the speaker band empty for one frame (backdrop only). The band now holds its first frame from time zero; QA's flash scan caught it.
 - **The peak level is checked after encoding (2026-12-10, engine).** A sharp consonant overshot the limiter by 1.6 dB once encoded. render.py now measures the encoded master and lowers the limiter ceiling by the overshoot when it is over.
+- **The tier list ad keeps its listening pause (Bruce, 2026-12-11: "there's no pause or ai lady that says google reviews as I look to the side").** The read-out voice says all five items, "Google reviews" included: he looks to the side while she says it, repeats "Google reviews", then explains. An earlier pass trimmed that pause as dead air and dropped her line. Rule: a silent stretch where he is listening or reacting is part of the ad; set `tighten: 0, snap: 0` on that take and put the voice line inside the pause. Before trimming any pause, look at the frames, not just the audio level.
+- **Third review rules (2026-12-11, all six videos).**
+  - *Graphic colours are converted with the HD (BT.709) matrix and the file is tagged.* Browser graphics were being converted with the SD matrix, so brand colours came out shifted on phones. A test now checks a known colour survives the encode.
+  - *Cuts are frame-exact.* Each take's picture is cut to a whole number of frames and the joined picture starts at time zero, so no frame repeats at a cut or at the start (the tier list had 11 repeated frames in the speaker band; now 0). A test checks it.
+  - *A cut edge must not chop a word or land on closed eyes.* Check the audio level 0.1 s each side of every in and out point and one frame at each in point.
+  - *A take that is quieter than its neighbours gets `gain_db` on that clip* (split the take if only its tail drops). Never raise the whole ad.
+  - *Captions leave at a cut, never hang into the next take; the first page is on frame 1.* When the automatic breaks split a phrase badly ("in 30 | days", a one-word page), set the pages by hand with `caption_pages` in the EDL.
+  - *A closing graphic holds to the last frame.* The last plate's `duration` runs past the end and its exit fade is turned off (`.wrap.leave { animation: none; }`), so the ad never ends on an empty top or stage.
+  - *Cards pop in place above his head; they do not rise.* The rise animation started a card lower and moved it up through his hair for a few frames.
+  - *No shrunken graphics.* A graphic taller than the space above his head is scaled down to fit, and some were drawn at 61 to 75% size (unreadable on a phone). The render now warns under 85% and records `fit` in the render file. Fix by making the content shorter (fewer rows, less padding, a badge on the card's edge), not by accepting the shrink.
+  - *In the tier list layout the speaker band has headroom* (`band_shift`), so his hair never touches the board.
+  - *Nothing that looks like a real phone notification, Google result or review badge unless it is labelled.* Example numbers say "(example)" inside the card. No star rows next to a review request (it reads as asking for 5 stars). The Google G is a platform label only, never beside words like "Follows Google's rules".
+  - *Music must cover the whole video.* The landing page track was 92 s long under a 117 s video: the bed went silent at 92 s and came back for the last 3. Check the track's length (and where its own fade-out starts) against the video; overlap a second pass of the same track when it is short.
+  - *Long-form stage: no empty stage on a spoken line, title on frame 1, small labels at least 3.5 units.* On the landing page video the stage was blank for "So to fix this, I built a system" and the notes were about 11 px on a phone.
+  - *Watermark goes where his hands are not* (`corner: panel-br` puts it inside the speaker panel, bottom right).
+  - *Typed text finishes early.* A search bar or form that types itself must be complete at least 1.3 s before the graphic leaves; start typing on the first word of the idea, not the last. QA fails it under 1.0 s.
+  - *The audio ends with the picture.* The render trims the audio to the timeline after loudness; QA "audio and video same length" must pass.
+  - *A badge never sits on a value.* The "That's it" tick on the form card goes in empty space inside the card, never over the name or number.
 
 ## Winning patterns (from live results)
 

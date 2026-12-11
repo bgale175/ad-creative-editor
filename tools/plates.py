@@ -226,6 +226,13 @@ def pos_class(spec: dict) -> tuple[str, str]:
         return "pos-center", ""
 
 
+def css_text(css) -> str:
+    """A plate's `css` is a string or a list of strings (a shared kit plus one plate's own rule)."""
+    if isinstance(css, (list, tuple)):
+        return "\n".join(str(x) for x in css if x)
+    return str(css or "")
+
+
 def build_html(spec: dict, width: int, height: int, cfg: dict) -> str:
     kind = spec["type"]
     duration = float(spec.get("duration") or 2.0)
@@ -265,8 +272,8 @@ def build_html(spec: dict, width: int, height: int, cfg: dict) -> str:
             stage_css = (f":root{{--u:{st['w'] / 100 * float(spec.get('scale') or 0.86):.2f}px}}"
                          f".wrap{{left:{st['x'] + st['w'] / 2:.0f}px;top:{cy:.0f}px;width:{st['w'] * 0.92:.0f}px;transform:translate(-50%,-50%)}}"
                          "@keyframes leave{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-50%) translateY(calc(-1.5*var(--u))) scale(.97)}}")
-            return fill("reel", {"theme": th, "css": stage_css + str(spec.get("css") or ""), "body": body, "top": "0.000", "zone_bottom": "1.000"})
-        return fill("reel", {"theme": th, "css": str(spec.get("css") or ""), "body": body,
+            return fill("reel", {"theme": th, "css": stage_css + css_text(spec.get("css")), "body": body, "top": "0.000", "zone_bottom": "1.000"})
+        return fill("reel", {"theme": th, "css": css_text(spec.get("css")), "body": body,
                              "top": f"{float(spec.get('top') if spec.get('top') is not None else 0.005):.3f}",
                              "zone_bottom": f"{float(spec.get('zone_bottom') or 0.33):.3f}"})   # graphics end above the head
     if kind == "step":
@@ -582,6 +589,8 @@ def captions_html(spec: dict, th: str, size: int) -> str:
     pages = []
     for n, c in enumerate(chunks):
         start, end = c[0]["start"], cap.page_end(chunks, n)
+        if n == 0 and start < 0.3:
+            start = 0.0   # the first page is on screen from frame 1 (it used to fade in over the first frames when the first word starts a few frames in)
         k = cap.pick_keyword(c, keywords) if style != "pill" else None
         if style == "word" and c and re.sub(r"[^\w$%']", "", c[0]["word"]).lower() not in keywords:
             k = None   # one word per page: colour it only when it is a listed keyword
@@ -602,7 +611,7 @@ def captions_html(spec: dict, th: str, size: int) -> str:
         else:
             inner = " ".join(spans)
         pages.append(f'<div class="page" style="animation-delay:{start:.3f}s;--len:{max(0.05, end - start):.3f}s">'
-                     f'<div class="inner" style="animation-delay:{start:.3f}s">{inner}</div></div>')
+                     f'<div class="inner" style="{"animation:none" if n == 0 and start == 0.0 else f"animation-delay:{start:.3f}s"}">{inner}</div></div>')
     high = str(spec.get("position") or "lower") == "high"
     hook_until = float(spec.get("hook_until") or 0.0)
     pages_html = "\n".join(pages)
@@ -768,6 +777,7 @@ class Renderer:
         self.browser = self._pw.chromium.launch(**kwargs)
         self.page = self.browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         self.width, self.height = width, height
+        self.last_fit = 1.0
 
     def load(self, html_text: str) -> None:
         # A fresh page per plate: Chromium sometimes stops painting static text on a reused page after
@@ -801,6 +811,10 @@ class Renderer:
         proc.stdin.close()
         if proc.wait() != 0:
             raise RuntimeError(f"ffmpeg failed encoding plate {out}")
+        try:   # how far the page shrank the graphic to keep it above the head (1 = drawn at full size)
+            self.last_fit = float(self.page.evaluate("document.body.dataset.scaled || '1'"))
+        except Exception:   # noqa: BLE001
+            self.last_fit = 1.0
         return out
 
     def render_still(self, html_text: str, t: float, out: Path) -> Path:
