@@ -51,6 +51,12 @@ AUD_ENC = ["-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2"]
 AUD_NORM = "aresample=48000:async=1,aformat=sample_fmts=fltp:channel_layouts=stereo"
 HDR_TO_SDR = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
               "zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
+# Graphics, captions and backdrops are drawn in RGB; phones read HD video as BT.709. Every RGB -> YUV step names the matrix,
+# or ffmpeg falls back to BT.601 and every brand colour shifts on playback (orange #E55B13 played as #F2640E, emerald
+# #16A34A as #0B9048; measured on the 2026-12-10 batch, fixed 2026-12-11). TAG_709 writes the colour tags into the file so
+# no player has to guess (split layouts came out untagged).
+RGB_TO_709 = "scale=out_color_matrix=bt709:out_range=tv"
+TAG_709 = "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"
 
 CUT_FADE = 0.03  # seconds of audio fade at each cut boundary
 
@@ -605,7 +611,7 @@ def video_filters(src_w: int, src_h: int, hdr: bool, ratio: str, out_w: int, out
     lf = look_filter(look)
     if lf:
         f.append(lf)
-    f += [f"fps={fps}", "setsar=1", "format=yuv420p"]
+    f += [f"fps={fps}", "setsar=1", "format=yuv420p", TAG_709]
     return ",".join(f)
 
 
@@ -614,48 +620,73 @@ SPLIT_BAND = 0.4375   # the speaker band in `layout: split` is the bottom 43.75%
 
 def render_segment(clip: dict, t_in: float, t_out: float, out: Path, ratio: str, out_w: int, out_h: int,
                    fps: int, enc: list[str], focus: tuple[float, float], timecode_from: float | None = None,
-                   font: str | None = None, backdrop: Path | None = None, panel: dict | None = None) -> None:
+                   font: str | None = None, backdrop: Path | None = None, panel: dict | None = None,
+                   n_frames: int | None = None, v_seek: float | None = None) -> None:
+    """One kept range of one clip, picture and sound.
+
+    `n_frames` (A-roll): the picture is exactly that many frames, the first one at time 0, read from `v_seek` in the source
+    (the main loop works both out from the frame grid of the whole ad). Without it a take whose first frame sat a few ms after
+    the cut point started one frame late and came out a frame short; the join then padded every seam with repeated frames and
+    the picture ran up to 3 frames behind the voice (measured on all six videos of the 2026-12-10 batch, fixed 2026-12-11)."""
     v = clip["vstream"]
     src_w, src_h = display_size(v)
     dur = t_out - t_in
     split = clip.get("layout") == "split" and backdrop is not None
+    exact = n_frames is not None
+    # exact mode: first frame at 0, and the last frame is held if the source runs out before the frame count is reached
+    head = "setpts=PTS-STARTPTS," if exact and not clip["still"] else ""
+    hold = ",tpad=stop_mode=clone:stop_duration=0.5" if exact else ""
+    vpad = 0.3 if exact else 0.0   # extra source read so the picture never ends before its frame count
     if split and panel:
         # Panel style: the speaker sits in a rounded, inset panel with a soft brand glow behind it (reference 5).
         pw, ph, px, py = panel["w"], panel["h"], panel["x"], panel["y"]
         vf = video_filters(src_w, src_h, is_hdr(v), f"{pw}:{ph}", pw, ph, fps, (focus[0], min(focus[1] + 0.08, 0.6)),
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"))
-        vf = (f"[0:v]{vf},fps={fps}:start_time=0,format=rgba[band];[2:v]format=gray[pm];[band][pm]alphamerge[bandr];"
-              f"[1:v][3:v]overlay=x={px - panel['pad']}:y={py - panel['pad']}:shortest=1[bg];[bg][bandr]overlay=x={px}:y={py}:shortest=1,format=yuv420p")
+        # The speaker never leaves YUV (the mask goes straight onto its alpha plane); the backdrop and the glow are RGB
+        # pictures and are converted with the BT.709 matrix.
+        vf = (f"[0:v]{head}{vf},fps={fps}:start_time=0{hold},format=yuva420p[band];[2:v]format=gray[pm];[band][pm]alphamerge[bandr];"
+              f"[1:v]{RGB_TO_709},format=yuv420p[bg0];[3:v]{RGB_TO_709},format=yuva420p[gl];"
+              f"[bg0][gl]overlay=x={px - panel['pad']}:y={py - panel['pad']}:shortest=1[bg];"
+              f"[bg][bandr]overlay=x={px}:y={py}:shortest=1,format=yuv420p,{TAG_709}")
     elif split:
         # The speaker lives in a band at the bottom; the graphics stage above sits on the brand backdrop.
         band_h = even(out_h * SPLIT_BAND)
         band_ratio = f"{out_w}:{band_h}"
-        vf = video_filters(src_w, src_h, is_hdr(v), band_ratio, out_w, band_h, fps, (focus[0], min(focus[1] + 0.08, 0.6)),
+        # The band is centred 8% of the source height below the face, so the hands show. `band_shift` (EDL or clip) changes
+        # that: a smaller value gives the hair more room at the top (the tier list ad's curls touched the seam at 0.08).
+        shift = float(clip.get("band_shift") if clip.get("band_shift") is not None else 0.08)
+        vf = video_filters(src_w, src_h, is_hdr(v), band_ratio, out_w, band_h, fps, (focus[0], min(focus[1] + shift, 0.6)),
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"))
         # start_time=0: a take whose first frame lands a few ms after the seek point would otherwise leave the band empty
         # for one frame (the backdrop alone flashes at the cut; found on the tier list ad, 2026-12-10). The first frame is
         # held to fill that slot, so the segment keeps its full frame count and stays the length of its sound.
-        vf = f"[0:v]{vf},fps={fps}:start_time=0[band];[1:v][band]overlay=0:{out_h - band_h}:shortest=1,format=yuv420p"
+        vf = (f"[0:v]{head}{vf},fps={fps}:start_time=0{hold}[band];[1:v]{RGB_TO_709},format=yuv420p[bgy];"
+              f"[bgy][band]overlay=0:{out_h - band_h}:shortest=1,format=yuv420p,{TAG_709}")
     else:
         vf = video_filters(src_w, src_h, is_hdr(v), ratio, out_w, out_h, fps, focus,
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"),
                            float(clip.get("_face_y") or 0.5))
+        vf = f"{head}{vf}{hold}"
     if timecode_from is not None and font:
         vf += (f",drawtext=fontfile='{font}':text='%{{pts\\:hms\\:{timecode_from:.3f}}}':fontsize={max(18, out_h // 30)}:"
                f"fontcolor=white:box=1:boxcolor=black@0.6:x=10:y=10")
     args = []
     if clip["still"]:
-        args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur:.3f}", "-i", str(clip["path"])]
+        args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur + vpad:.3f}", "-i", str(clip["path"])]
     else:
-        args += ["-ss", f"{t_in:.3f}", "-t", f"{dur:.3f}", "-i", str(clip["path"])]
+        args += ["-ss", f"{(t_in if v_seek is None else v_seek):.4f}", "-t", f"{dur + vpad:.3f}", "-i", str(clip["path"])]
     if split:
-        args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur:.3f}", "-i", str(backdrop)]
+        args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur + 2 * vpad:.3f}", "-i", str(backdrop)]
         if panel:
-            args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur:.3f}", "-i", str(panel["mask"]),
-                     "-loop", "1", "-framerate", str(fps), "-t", f"{dur:.3f}", "-i", str(panel["glow"])]
+            args += ["-loop", "1", "-framerate", str(fps), "-t", f"{dur + 2 * vpad:.3f}", "-i", str(panel["mask"]),
+                     "-loop", "1", "-framerate", str(fps), "-t", f"{dur + 2 * vpad:.3f}", "-i", str(panel["glow"])]
     a_idx = (4 if panel else 2) if split else 1
     if clip["still"] or clip["astream"] is None:
         args += ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+        a_map = f"{a_idx}:a:0"
+    elif exact:
+        # the sound is read on its own, from the exact cut point: the picture's read point sits on the frame grid instead
+        args += ["-ss", f"{t_in:.4f}", "-t", f"{dur:.4f}", "-i", str(clip["path"])]
         a_map = f"{a_idx}:a:0"
     else:
         a_map = "0:a:0"
@@ -665,8 +696,9 @@ def render_segment(clip: dict, t_in: float, t_out: float, out: Path, ratio: str,
         args += ["-filter_complex", vf + "[out]", "-map", "[out]", "-map", a_map]
     else:
         args += ["-vf", vf, "-map", "0:v:0", "-map", a_map]
+    tail = ["-frames:v", str(int(n_frames)), "-r", str(fps)] if exact else ["-shortest"]
     args += ["-af", af, *enc, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
-             "-shortest", "-video_track_timescale", "90000", str(out)]
+             *tail, "-video_track_timescale", "90000", str(out)]
     run_ffmpeg(args)
 
 
@@ -738,7 +770,7 @@ def seam_audio(pieces: list[dict], total: float, out: Path, half: float) -> bool
     to silence between segments, which is what made fade-to-zero cuts sound gated. Where a handle is not
     available (start of a file, a still with no audio) that edge falls back to a short fade."""
     live = [pc for pc in pieces if pc["has_audio"]]
-    if not live or half <= 0:
+    if not live or half < 0:
         return False
     args, chains = [], []
     for i, pc in enumerate(pieces):
@@ -768,7 +800,8 @@ def seam_audio(pieces: list[dict], total: float, out: Path, half: float) -> bool
         fout_d = 2 * xr if xr > 0 else CUT_FADE
         fout = f"afade=t=out:st={max(0.0, length - fout_d):.4f}:d={fout_d:.4f}" + (":curve=qsin" if xr > 0 else "")
         delay = max(0, round((pc["at"] - xl) * 1000))
-        chains.append(f"[{k}:a]{AUD_NORM},atrim=0:{length:.4f},asetpts=PTS-STARTPTS,{fin},{fout},adelay=delays={delay}:all=1[p{k}]")
+        lift = f"volume={pc['gain']:.2f}dB," if pc.get("gain") else ""   # a clip's `gain_db`: one soft-spoken line brought up to its neighbours
+        chains.append(f"[{k}:a]{AUD_NORM},atrim=0:{length:.4f},asetpts=PTS-STARTPTS,{lift}{fin},{fout},adelay=delays={delay}:all=1[p{k}]")
         k += 1
     mix = "".join(f"[p{i}]" for i in range(k))
     fc = ";".join(chains) + f";{mix}amix=inputs={k}:normalize=0:duration=longest,apad=pad_dur=2,atrim=0:{total:.4f}[a]"   # pad_dur: an unbounded apad hangs ffmpeg 9 with 3+ inputs (2026-12-10); 2 s of pad, then atrim cuts exact
@@ -776,9 +809,17 @@ def seam_audio(pieces: list[dict], total: float, out: Path, half: float) -> bool
     return True
 
 
-def concat(segments: list[Path], out: Path, tmp: Path) -> None:
+def concat(segments: list[Path], out: Path, tmp: Path, durations: list[float] | None = None) -> None:
+    """Join the segments without re-encoding. `durations` (one per segment, the picture's frame count / fps) places each
+    segment's first frame exactly on the frame grid; without it the join used each file's longest stream, which is the sound,
+    and every seam left a gap of part of a frame that later steps filled with repeated frames."""
     lst = tmp / "concat.txt"
-    lst.write_text("".join(f"file '{p.as_posix()}'\n" for p in segments))
+    lines = []
+    for i, p in enumerate(segments):
+        lines.append(f"file '{p.as_posix()}'\n")
+        if durations and durations[i]:
+            lines.append(f"duration {durations[i]:.6f}\n")
+    lst.write_text("".join(lines))
     run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
 
 
@@ -807,6 +848,9 @@ def apply_editor_defaults(edl: dict, cfg: dict) -> None:
         for c in clips:
             if not c["still"] and "zoom" not in c and not c.get("push"):
                 c["zoom"] = float(edl.get("base_zoom") or 1.0)
+    if edl.get("band_shift") is not None:   # how far below the face the speaker band is centred (see render_segment)
+        for c in clips:
+            c.setdefault("band_shift", float(edl["band_shift"]))
     auto_t = e.get("auto_tighten", 0.45)
     if auto_t:
         for c in clips:
@@ -1004,11 +1048,21 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
                             "duration": total, "clips": edl["_timeline_clips"], "broll": [], "graphics": [], "framing": edl.get("_framing"),
                             "allow_repeats": list(edl.get("allow_repeats") or [])}   # scripted repeats QA must not call a retake
     idx = 1
-    cur = "[0:v]"
+    # The joined A-roll's picture starts 21 ms in (the join shifts every stream by the AAC encoder's lead-in), which pushed the
+    # whole picture one frame late and repeated the first frame. Start it at exactly 0 on the ad's frame grid.
+    grid = f"fps={fps}:start_time=0"
     n_insets = sum(1 for b in (edl.get("broll") or []) if b.get("speaker_inset") and not b.get("pip"))
     if n_insets:
-        vchain.append(f"[0:v]split={n_insets + 1}[a0]" + "".join(f"[spk{i}]" for i in range(n_insets)))
+        # With speaker insets the picture is split first and each branch is put on the grid after the split: `fps` in front
+        # of a split whose other branch is read later deadlocks ffmpeg (0% CPU forever; caught by the test suite, 2026-12-11).
+        vchain.append(f"[0:v]setpts=PTS-STARTPTS,split={n_insets + 1}[a0p]" + "".join(f"[spk{i}p]" for i in range(n_insets)))
+        vchain.append(f"[a0p]{grid}[a0]")
+        for i in range(n_insets):
+            vchain.append(f"[spk{i}p]{grid}[spk{i}]")
         cur = "[a0]"
+    else:
+        vchain.append(f"[0:v]setpts=PTS-STARTPTS,{grid}[base0]")
+        cur = "[base0]"
     inset_i = 0
     # B-roll overlays (picture only)
     use_html = (not proxy) and plates_available(cfg)
@@ -1038,7 +1092,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
             radius = round(pw * 0.12) if device == "phone" else (round(out_w * 0.016) if device == "browser" else round(out_w * 0.035))
             mask_p, sh_p, pad = rounded_mask_and_shadow(pw, ph, radius, tmp, f"pip{idx}")
             inputs += ["-i", str(seg), "-loop", "1", "-i", str(mask_p), "-loop", "1", "-i", str(sh_p)]
-            vchain.append(f"[{idx}:v]setpts=PTS-STARTPTS+{at:.3f}/TB,format=rgba[bv{idx}]")
+            vchain.append(f"[{idx}:v]setpts=PTS-STARTPTS+{at:.3f}/TB,format=yuva420p[bv{idx}]")   # stays YUV: no colour matrix to get wrong
             vchain.append(f"[{idx + 1}:v]format=gray[bm{idx}]")
             vchain.append(f"[bv{idx}][bm{idx}]alphamerge[br{idx}]")
             vchain.append(f"{cur}[{idx + 2}:v]overlay=x={px - pad}:y={py - pad}:{win}[bs{idx}]")
@@ -1057,7 +1111,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
                     rb.close()
                 inputs += ["-loop", "1", "-i", str(bezel_p)]
                 idx += 1
-                vchain.append(f"[{idx}:v]format=rgba[bz{idx}]")
+                vchain.append(f"[{idx}:v]format=rgba,{RGB_TO_709},format=yuva420p[bz{idx}]")
                 vchain.append(f"[v{k}][bz{idx}]overlay=x=0:y=0:{win}[v{idx}]")
                 k = idx
         else:
@@ -1077,7 +1131,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
             px, py = even(cx * out_w - iw_ / 2), even(cy * out_h - ih_ / 2)
             mask_p, sh_p, pad = rounded_mask_and_shadow(iw_, ih_, round(out_w * 0.035), tmp, f"spk{idx}")
             inputs += ["-loop", "1", "-i", str(mask_p), "-loop", "1", "-i", str(sh_p)]
-            vchain.append(f"[spk{inset_i}]scale={iw_}:{ih_},format=rgba[sp{idx}]")
+            vchain.append(f"[spk{inset_i}]scale={iw_}:{ih_},format=yuva420p[sp{idx}]")
             inset_i += 1
             vchain.append(f"[{idx + 1}:v]format=gray[sm{idx}]")
             vchain.append(f"[sp{idx}][sm{idx}]alphamerge[sr{idx}]")
@@ -1124,15 +1178,24 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
                         part = cache / f".{mov.stem}.part.mov"
                         r.render_mov(page, float(sp["duration"]), fps, part)
                         part.replace(mov)
+                        mov.with_suffix(".fit").write_text(f"{r.last_fit:.3f}")
+                    fit_file = mov.with_suffix(".fit")
+                    fit = float(fit_file.read_text()) if fit_file.exists() else 1.0
+                    if fit < 0.85:
+                        # A graphic taller than the space above his head is scaled down until it fits, which makes its text
+                        # small on a phone (found 2026-12-11: cards at 61-75% size). Shorter content beats a shrunken card.
+                        print(f"WARNING: graphic at {float(sp['at']):.2f}s is drawn at {fit * 100:.0f}% size to stay above the head; "
+                              "make it shorter (fewer rows, less padding, smaller tiles) so its text stays readable")
                     at, dur = float(sp["at"]), float(sp["duration"])
                     inputs += ["-i", str(mov)]
-                    vchain.append(f"[{idx}:v]format=rgba,setpts=PTS-STARTPTS+{at:.3f}/TB[p{n}]")
+                    vchain.append(f"[{idx}:v]format=rgba,{RGB_TO_709},format=yuva420p,setpts=PTS-STARTPTS+{at:.3f}/TB[p{n}]")
                     vchain.append(f"{cur}[p{n}]overlay=format=auto:eof_action=pass:enable='between(t,{at:.3f},{at + dur:.3f})'[pv{n}]")
                     cur = f"[pv{n}]"
                     idx += 1
                     timeline["graphics"].append({"type": sp["type"], "text": sp.get("text") or sp.get("title") or sp.get("headline") or "",
                                                  "at": at, "duration": dur, "region": pl.region_of(sp), "engine": "html",
                                                  "last_in": pl.last_entrance(sp),
+                                                 **({"fit": fit} if fit < 0.999 else {}),
                                                  **({"zone_bottom": sp["zone_bottom"]} if sp.get("type") == "reel" and not sp.get("_stage") and sp.get("zone_bottom") else {})})
             finally:
                 r.close()
@@ -1196,12 +1259,20 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
         wf.write_text(str(wm.get("text") or ""))
         size = round(out_h * float(wm.get("size") or 0.034))
         mx, my = round(out_w * float(wm.get("margin_x") or 0.03)), round(out_h * float(wm.get("margin_y") or 0.05))
-        x = f"{mx}" if str(wm.get("corner") or "br") == "bl" else f"w-text_w-{mx}"
+        corner = str(wm.get("corner") or "br")
+        x, y = (f"{mx}" if corner == "bl" else f"w-text_w-{mx}"), f"h-text_h-{my}"
+        box = edl.get("_panel_box")
+        if corner in ("panel-br", "panel-bl") and box:
+            # Inside the speaker panel of a side layout (margins count from the panel's edges). The bottom-left of the panel is
+            # where his hands move; the bottom-right is desk (landing page video, 2026-12-11).
+            bx, by, bw, bh = box
+            x = f"{bx + bw}-text_w-{mx}" if corner == "panel-br" else f"{bx + mx}"
+            y = f"{by + bh}-text_h-{my}"
         vchain.append(f"{cur}drawtext=fontfile='{font}':textfile='{wf}':fontsize={size}:fontcolor=white@{float(wm.get('opacity') or 0.6):.2f}:"
-                      f"x={x}:y=h-text_h-{my}:shadowcolor=black@0.22:shadowx=0:shadowy=2[wm]")
+                      f"x={x}:y={y}:shadowcolor=black@0.22:shadowx=0:shadowy=2[wm]")
         cur = "[wm]"
         timeline["watermark"] = {"text": wm.get("text"), "corner": str(wm.get("corner") or "br")}
-    vchain.append(f"{cur}format=yuv420p[vout]")
+    vchain.append(f"{cur}format=yuv420p,{TAG_709}[vout]")
 
     # Audio
     achain = []
@@ -1308,7 +1379,9 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
 
     fc = ";".join(vchain + achain)
     (tmp / "filter_complex.txt").write_text(fc)
-    run_ffmpeg([*inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]", *enc, "-c:a", "pcm_s16le",
+    # -r: the frame rate is stated, never guessed from the joined file (a guessed 29.7 once dropped a frame every 3.3 s here,
+    # and the next step repeated one to get back to 30; measured on the good-work ad, 2026-12-11)
+    run_ffmpeg([*inputs, "-filter_complex", fc, "-map", "[vout]", "-map", "[aout]", *enc, "-r", str(fps), "-c:a", "pcm_s16le",
                 "-ar", "48000", "-ac", "2", "-t", f"{total:.3f}", str(out)])
     return timeline
 
@@ -1386,6 +1459,8 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
             "phrase_breaks": bool(edl.get("caption_phrase_breaks", c.get("phrase_breaks")))}   # pages break at phrase edges
     if edl.get("caption_max_words"):
         spec["max_words"] = int(edl["caption_max_words"])        # long form reads better in longer phrases
+    cap.CUTS = [float(x) for x in (edl.get("_cuts") or [])]
+    cap.FORCED_PAGES = [str(x) for x in (edl.get("caption_pages") or [])]   # hand-set page breaks: "in 30 days | or you don't pay me."
     spec["max_chars"] = int(edl["caption_max_chars"]) if edl.get("caption_max_chars") else (20 if style == "clean" else None)
     if edl.get("caption_top") is not None and spec["position"] == "mid":
         # split layouts with their own board (the tier list): the caption line sits at this fraction of the frame height
@@ -1408,8 +1483,19 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
 
 def finalize_with_plate(comp: Path, out: Path, lf: str, plate: Path, enc: list[str], fps: int) -> None:
     run_ffmpeg(["-i", str(comp), "-i", str(plate), "-filter_complex",
-                "[1:v]format=rgba[c];[0:v][c]overlay=format=auto:eof_action=pass,format=yuv420p[v]",
+                f"[1:v]format=rgba,{RGB_TO_709},format=yuva420p[c];[0:v][c]overlay=format=auto:eof_action=pass,format=yuv420p,{TAG_709}[v]",
                 "-map", "[v]", "-map", "0:a:0", "-af", lf, *enc, "-r", str(fps), *AUD_ENC, "-movflags", "+faststart", str(out)])
+
+
+def real_cuts(clips: list[dict]) -> list[float]:
+    """Ad times where the picture really changes: every clip start except one that carries straight on from the clip
+    before it in the same file (a take split in two only to set a level or a layout is not a cut)."""
+    out = []
+    for prev, c in zip(clips, clips[1:]):
+        same = prev.get("src") == c.get("src") and abs(float(prev.get("src_out", -9)) - float(c.get("src_in", -99))) < 0.002
+        if not same:
+            out.append(round(float(c["at"]), 3))
+    return out
 
 
 def words_from_sources(edl: dict, timeline: dict, transcripts: Path, out: Path) -> Path | None:
@@ -1518,6 +1604,7 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
     tmp = Path(tmp_ctx.name)
     try:
         segments, t = [], 0.0
+        seg_durs, fcur = [], 0   # picture length of each segment (frames / fps) and the frames laid so far
         timeline_clips = []
         pieces = []
         keep = float(edl.get("tighten_keep") or (cfg.get("edit") or {}).get("tighten_keep") or DEFAULTS["tighten_keep"])   # per EDL: longer breaths for laid-back long form
@@ -1570,6 +1657,7 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
             if style_ == "side":
                 mask_p, glow_p, pad = panel_mask_and_glow(pw, ph, round(out_h * float(sp.get("radius") or 0.05)), tmp, "#000000", alpha=70)
                 panel = {"w": pw, "h": ph, "x": px, "y": margin, "mask": mask_p, "glow": glow_p, "pad": pad}
+                edl["_panel_box"] = (px, margin, pw, ph)   # for a watermark pinned to the speaker panel
             if style_ == "panel":
                 margin = even(out_w * float(sp.get("margin") or 0.04))
                 band_h = even(out_h * SPLIT_BAND)
@@ -1599,11 +1687,20 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
             ranges = cut_ranges(c, keep, cfg)
             for k, (a, b) in enumerate(ranges):
                 seg = tmp / f"seg_{n:02d}_{k:02d}.mp4"
+                # Frame-exact picture: the voice keeps its exact cut times (t, t + d); the picture of this range is the
+                # frames of the ad's own 1/fps grid that fall inside it, each showing the source moment the voice is at
+                # (to within half a frame). `fcur` counts the frames laid so far, so no seam gains or loses one.
+                d = b - a
+                fr1 = max(fcur + 1, math.ceil((t + d) * fps - 1e-6))
+                nfr = fr1 - fcur
+                off = fcur / fps - t
                 render_segment(c, a, b, seg, ratio, out_w, out_h, fps, enc, focus,
-                               timecode_from=t if proxy else None, font=font, backdrop=backdrop, panel=panel)
-                d = duration_of(seg)
+                               timecode_from=t if proxy else None, font=font, backdrop=backdrop, panel=panel,
+                               n_frames=nfr, v_seek=max(0.0, a + off - 0.5 / fps))
+                seg_durs.append(nfr / fps)
+                fcur = fr1
                 pieces.append({"path": c["path"], "a": a, "dur": d, "at": t, "has_audio": (not c["still"]) and c["astream"] is not None,
-                               "src_dur": c.get("_src_dur") or 1e9})
+                               "src_dur": c.get("_src_dur") or 1e9, "gain": float(c.get("gain_db") or 0.0)})
                 timeline_clips.append({"src": c["src"], "src_in": round(a, 3), "src_out": round(b, 3),
                                        "at": round(t, 3), "duration": round(d, 3), "focus": [round(focus[0], 3), round(focus[1], 3)],
                                        "zoom": c.get("zoom") or 1.0, "push": c.get("push"), "layout": c.get("layout") or "full"})
@@ -1619,12 +1716,13 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
             timeline_clips.append({"src": "end_card", "at": round(t, 3), "duration": round(duration_of(seg), 3)})
             t += duration_of(seg)
             segments.append(seg)
+            seg_durs.append(0.0)   # last file: its own length
         edl["_timeline_clips"] = timeline_clips
         aroll = tmp / "aroll.mp4"
-        concat(segments, aroll, tmp)
-        total = duration_of(aroll)
+        concat(segments, aroll, tmp, seg_durs)
+        total = t
         xf = float((cfg.get("edit") or {}).get("audio_crossfade", DEFAULTS["audio_crossfade"]) or 0)
-        if xf > 0 and len(pieces) > 1:
+        if len(pieces) > 1:   # always rebuilt from the source at the exact cut times (xf 0 = plain 30 ms fades)
             wav = tmp / "seam_audio.wav"
             if seam_audio(pieces, total, wav, xf):
                 joined = tmp / "aroll_xf.mp4"
@@ -1650,7 +1748,10 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
 
         def loud_chain(ceiling: float) -> str:   # 4x oversampled limiter so peaks between samples are caught
             return (loudnorm_filter(meas, target, ceiling)
-                    + f",aresample=192000,alimiter=limit={10 ** (ceiling / 20):.4f}:level=false:attack=2:release=50,aresample=48000")
+                    + f",aresample=192000,alimiter=limit={10 ** (ceiling / 20):.4f}:level=false:attack=2:release=50,aresample=48000"
+                    # loudnorm works in 100 ms blocks and pads the end to a whole block, which left the audio up to 0.1 s longer
+                    # than the picture (QA "audio and video same length", 2026-12-11): trim back to the timeline.
+                    + f",atrim=0:{total:.3f}")
 
         lf = loud_chain(tp)
         master = cuts / f"{edl['name']}_master.mp4"
@@ -1693,6 +1794,7 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
         cap_engine = str(edl.get("caption_engine") or ccfg.get("engine") or "html")
         if cap_engine == "html" and plates_available(cfg):
             cap_mov = cuts / f"{edl['name']}_captions.mov"
+            edl["_cuts"] = real_cuts(timeline_clips)   # captions leave with their take
             pages = build_caption_plate(words, out_w, out_h, total, fps, cap_mov, cfg, edl)
             (cuts / f"{edl['name']}.captions.json").write_text(json.dumps(pages, indent=1))
             finalize_with_plate(comp, final, lf, cap_mov, ENC_FINAL, fps)

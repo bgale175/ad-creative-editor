@@ -1,0 +1,87 @@
+[
+ {
+  "at": 4.95,
+  "before_db": -49.3,
+  "after_db": -49.0
+ },
+ {
+  "at": 10.85,
+  "before_db": -43.9,
+  "after_db": -43.4
+ },
+ {
+  "at": 15.05,
+  "before_db": -38.5,
+  "after_db": -37.9
+ },
+ {
+  "at": 20.7,
+  "before_db": -42.0,
+  "after_db": -41.2
+ },
+ {
+  "at": 28.65,
+  "before_db": -39.3,
+  "after_db": -39.0
+ },
+ {
+  "at": 34.1,
+  "before_db": -43.3,
+  "after_db": -44.1
+ },
+ {
+  "at": 41.95,
+  "before_db": -40.2,
+  "after_db": -39.5
+ },
+ {
+  "at": 44.15,
+  "before_db": -43.1,
+  "after_db": -40.5
+ },
+ {
+  "at": 53.5,
+  "before_db": -40.0,
+  "after_db": -36.3
+ },
+ {
+  "at": 58.8,
+  "before_db": -39.3,
+  "after_db": -37.8
+ },
+ {
+  "at": 63.15,
+  "before_db": -38.6,
+  "after_db": -37.4
+ },
+ {
+  "at": 69.65,
+  "before_db": -37.7,
+  "after_db": -37.0
+ },
+ {
+  "at": 75.7,
+  "before_db": -39.5,
+  "after_db": -39.6
+ },
+ {
+  "at": 86.2,
+  "before_db": -39.8,
+  "after_db": -36.6
+ },
+ {
+  "at": 95.65,
+  "before_db": -59.6,
+  "after_db": -62.7
+ },
+ {
+  "at": 98.65,
+  "before_db": -64.4,
+  "after_db": -64.6
+ },
+ {
+  "at": 103.4,
+  "before_db": -48.7,
+  "after_db": -49.2
+ }
+]

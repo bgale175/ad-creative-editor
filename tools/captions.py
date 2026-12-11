@@ -82,12 +82,49 @@ def apply_fixes(words: list[dict], fixes: dict) -> list[dict]:
     return out
 
 
+CUTS: list[float] = []          # where each take starts on the ad timeline, set by the renderer (see page_end)
+FORCED_PAGES: list[str] = []   # the EDL's `caption_pages`, set by the renderer: "you more Google reviews | in 30 days | or you don't pay me."
+
+
+def apply_forced(chunks: list[list[dict]]) -> list[list[dict]]:
+    """Hand-set page breaks. Each entry is a run of spoken words with ` | ` where a page ends; the first place those words
+    occur gets exactly those pages, the rest of the ad keeps its automatic pages. For the few lines where the rules split a
+    phrase the eye wants whole ("reviews in 30 / days or", found in the 2026-12-11 review)."""
+    if not FORCED_PAGES:
+        return chunks
+    norm = lambda t: re.sub(r"[^\w']", "", t).lower()
+    flat = [w for c in chunks for w in c]
+    keys = [norm(w["word"]) for w in flat]
+    starts, n = set(), 0
+    for c in chunks:
+        starts.add(n)
+        n += len(c)
+    for entry in FORCED_PAGES:
+        pages = [[k for k in (norm(x) for x in pg.split()) if k] for pg in str(entry).split("|")]
+        pages = [pg for pg in pages if pg]
+        seq = [k for pg in pages for k in pg]
+        for i in range(len(keys) - len(seq) + 1):
+            if keys[i:i + len(seq)] == seq:
+                for k in range(i + 1, i + len(seq)):
+                    starts.discard(k)
+                k = i
+                for pg in pages:
+                    starts.add(k)
+                    k += len(pg)
+                starts.add(k)
+                break
+        else:
+            print(f"caption_pages: no match for {entry!r}")
+    cuts = sorted(x for x in starts if x < len(flat))
+    return [flat[a:b] for a, b in zip(cuts, cuts[1:] + [len(flat)])]
+
+
 def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_page: float = 0.35,
           phrase_breaks: bool = False) -> list[list[dict]]:
     """Caption pages. `max_chars` keeps every page on one line (Bruce, 2026-12-10: a two-line page sat higher and covered his
     chin); with it, a page shorter than `min_page` seconds joins its neighbour when the pair still fits, so pages never flash."""
     if max_chars:
-        return _chunk_one_line(words, max_words, max_chars, min_page, phrase_breaks)
+        return apply_forced(_chunk_one_line(words, max_words, max_chars, min_page, phrase_breaks))
     chunks, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
@@ -99,7 +136,7 @@ def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_p
         if len(cur) >= max_words or ends_sentence or pause or too_long or nxt is None:
             chunks.append(cur)
             cur = []
-    return chunks
+    return apply_forced(chunks)
 
 
 DANGLING = {"a", "an", "the", "to", "for", "of", "in", "on", "at", "with", "and", "or", "but", "so", "if", "your", "my", "our",
@@ -244,7 +281,13 @@ def page_end(chunks: list[list[dict]], n: int) -> float:
     start, end = c[0]["start"], c[-1]["end"]
     if n + 1 < len(chunks):
         nxt = chunks[n + 1][0]["start"]
-        return nxt if nxt - end < HOLD_GAP else min(nxt, max(end, start + MIN_PAGE_HOLD))
+        out = nxt if nxt - end < HOLD_GAP else min(nxt, max(end, start + MIN_PAGE_HOLD))
+        # A page leaves with its take: the last words of one take used to hang over the first frames of the next
+        # (2 to 7 frames on every ad of the 2026-12-10 batch). Only when the page has been up long enough to read.
+        for cut in CUTS:
+            if end - 0.02 <= cut < out and cut - start >= 0.3:
+                return max(cut, end)
+        return out
     return max(end + 0.3, start + MIN_PAGE_HOLD)
 
 

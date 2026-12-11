@@ -23,6 +23,10 @@ What a trained editor checks by reflex. The tools catch most of it; this is the 
 - [ ] Read the caption pages as a list: no page holds words from two takes or two sentences, none shows under 0.35 s, numbers are numerals ("97 bucks", "15"), and the first and last word of every take is there (compare with `tools/timeline.py`).
 - [ ] Line up every graphic element and sound with `tools/timeline.py`: each lands on its word (within about 0.3 s), the price most of all.
 - [ ] In a split layout, look at one frame for the backdrop colour (white captions need a dark surface) and step through each cut for a blank speaker band.
+- [ ] No repeated frame at a cut or at the start: compare neighbouring frames across each seam (the picture must change on every frame while he is moving). In a split layout compare the speaker band, not the static board.
+- [ ] Audio level 0.1 s each side of every in and out point: no word chopped. One frame at each in point: eyes open.
+- [ ] A pause where he is listening or reacting stays in (`tighten: 0, snap: 0` on that take). Look at the frames before trimming any silence.
+- [ ] Caption pages leave at the cut; where the automatic breaks split a phrase, set `caption_pages` by hand.
 
 ## Text and graphics
 - [ ] Every text element sits inside the safe zone (QA geometry) and is readable at 360 px wide.
@@ -31,11 +35,18 @@ What a trained editor checks by reflex. The tools catch most of it; this is the 
 - [ ] Callouts appear when the word is spoken, not before.
 - [ ] Split sections: the speaker band and the stage never swap mid-idea; every stage card is `position: stage`; back to full frame for the CTA.
 - [ ] Captions came from the source transcripts (`--captions source`), not a re-transcribed cut; sentiment colours only on words that earn them.
+- [ ] No render WARNING about a graphic "drawn at N% size": every card is at 85% or more (`fit` in the render file). Shorten the content instead.
+- [ ] A graphic that types itself (search bar, form) is complete at least 1.3 s before it leaves; QA "every graphic element stays up long enough" shows no FAIL.
+- [ ] QA "audio and video same length" passes (the audio is trimmed to the timeline after loudness).
+- [ ] Cards above the head pop in place (no rise through the hair). The closing graphic is still on screen on the last frame.
+- [ ] Example numbers carry "(example)" inside the card; nothing imitates a real phone notification, Google result or review badge; no star row next to a review request.
+- [ ] Graphic colours match the brand values on a frame of the export (HD colour matrix, file tagged bt709).
 - [ ] End card: exact action ("Tap Learn More"), local identifier if relevant, 2-3 s, brand colors, logo if available.
 
 ## Sound
 - [ ] Voice clear and consistent across clips (no level jumps between takes; if there are, split the clip and set per-clip gain or re-record).
 - [ ] Music under the voice at all times (duck audible), stops or fades on the end card, never a hard stop.
+- [ ] The music track is longer than the video (check where the track's own fade-out starts). A short track gets a second overlapping pass; the bed never goes silent mid-video.
 - [ ] SFX below the voice, used sparingly, on a visual event.
 - [ ] Loudness within target (QA), true peak at or under -1 dBTP.
 - [ ] Music level read from `render.json` (`music.under_voice_lu`): the bed is barely there under speech. Voice does not sound over-compressed.
