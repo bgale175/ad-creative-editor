@@ -27,3 +27,14 @@ not recordings of a person: Kokoro-82M (hexgrad/Kokoro-82M on Hugging Face, Apac
 voice `af_heart`, speed 1.05, made locally in `.venv-tts/` (kokoro 0.9.4). `vo/tierlist/raw/` holds the untreated files; the
 ones the ad uses are trimmed, lightly compressed and limited. Ads that use them need the AI disclosure box checked in Meta.
 
+## Generated voice, ElevenLabs "Siren" (2026-12-11)
+
+`vo/tierlist/siren/*.wav` are the same five read-out items in the voice Bruce picked by ear ("Siren sounds the best"):
+ElevenLabs, voice "Siren - Natural realistic conversational voice", model Eleven v4, default sliders, one item per generation,
+made in Bruce's ElevenLabs account. `doorhangers.wav` is a quicker take he asked for (text `[briskly] Door hangers and flyers.`);
+`doorhangers_B.wav` (`[quickly]`, quicker still) and `doorhangers_C.wav` (the first take sped up 15% with rubberband) are the
+alternates he was sent. `vo/tierlist/elevenlabs_raw/` holds every untreated take (Siren, Jessica, Hope); the ad lines are
+trimmed, faded and levelled only. **Licence: these were generated on the FREE plan, which ElevenLabs' terms limit to
+non-commercial use. Before an ad with this voice runs, Bruce subscribes to a paid plan (Starter or higher) and the five lines
+are generated again on that plan, unless ElevenLabs confirms in writing that the free-plan files are covered.** Ads that use
+them need the AI disclosure box checked in Meta.
