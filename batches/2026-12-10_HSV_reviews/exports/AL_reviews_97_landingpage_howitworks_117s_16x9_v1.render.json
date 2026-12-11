@@ -1,0 +1,459 @@
+{
+ "name": "AL_reviews_97_landingpage_howitworks_117s_16x9_v1",
+ "ratio": "16:9",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "duration": 117.221333,
+ "clips": [
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 102.5,
+   "src_out": 107.45,
+   "at": 0.0,
+   "duration": 4.95,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 181.85,
+   "src_out": 187.75,
+   "at": 4.95,
+   "duration": 5.9,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 190.55,
+   "src_out": 194.75,
+   "at": 10.85,
+   "duration": 4.2,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 205.15,
+   "src_out": 210.8,
+   "at": 15.05,
+   "duration": 5.65,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 288.8,
+   "src_out": 296.75,
+   "at": 20.7,
+   "duration": 7.95,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 331.6,
+   "src_out": 337.05,
+   "at": 28.65,
+   "duration": 5.45,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 418.35,
+   "src_out": 426.2,
+   "at": 34.1,
+   "duration": 7.85,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 492.35,
+   "src_out": 494.55,
+   "at": 41.95,
+   "duration": 2.2,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 551.6,
+   "src_out": 560.95,
+   "at": 44.15,
+   "duration": 9.35,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 610.25,
+   "src_out": 615.55,
+   "at": 53.5,
+   "duration": 5.3,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 656.15,
+   "src_out": 660.5,
+   "at": 58.8,
+   "duration": 4.35,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 693.05,
+   "src_out": 699.55,
+   "at": 63.15,
+   "duration": 6.5,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 779.85,
+   "src_out": 785.9,
+   "at": 69.65,
+   "duration": 6.05,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 826.0,
+   "src_out": 836.5,
+   "at": 75.7,
+   "duration": 10.5,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 914.45,
+   "src_out": 923.9,
+   "at": 86.2,
+   "duration": 9.45,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 942.95,
+   "src_out": 945.95,
+   "at": 95.65,
+   "duration": 3.0,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 951.5,
+   "src_out": 956.25,
+   "at": 98.65,
+   "duration": 4.75,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 1053.15,
+   "src_out": 1066.95,
+   "at": 103.4,
+   "duration": 13.8,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  }
+ ],
+ "broll": [],
+ "graphics": [
+  {
+   "type": "reel",
+   "text": "",
+   "at": 0.27,
+   "duration": 4.4,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.3
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 6.82,
+   "duration": 4.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.9
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 11.57,
+   "duration": 3.45,
+   "region": "top",
+   "engine": "html",
+   "last_in": 1.8
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 15.22,
+   "duration": 5.3,
+   "region": "top",
+   "engine": "html",
+   "last_in": 3.6
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 21.12,
+   "duration": 7.3,
+   "region": "top",
+   "engine": "html",
+   "last_in": 4.1
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 29.32,
+   "duration": 4.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 3.0
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 35.22,
+   "duration": 6.65,
+   "region": "top",
+   "engine": "html",
+   "last_in": 5.1
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 44.32,
+   "duration": 9.0,
+   "region": "top",
+   "engine": "html",
+   "last_in": 7.5
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 53.82,
+   "duration": 4.9,
+   "region": "top",
+   "engine": "html",
+   "last_in": 3.0
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 59.12,
+   "duration": 3.9,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.1
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 63.32,
+   "duration": 6.0,
+   "region": "top",
+   "engine": "html",
+   "last_in": 4.2
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 69.92,
+   "duration": 5.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 4.2
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 77.32,
+   "duration": 8.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 6.3
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 87.52,
+   "duration": 4.2,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.0
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 92.02,
+   "duration": 3.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.1
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 95.87,
+   "duration": 7.35,
+   "region": "top",
+   "engine": "html",
+   "last_in": 5.0
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 104.82,
+   "duration": 2.5,
+   "region": "top",
+   "engine": "html",
+   "last_in": 1.0
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 107.52,
+   "duration": 9.3,
+   "region": "top",
+   "engine": "html",
+   "last_in": 6.7
+  }
+ ],
+ "framing": null,
+ "allow_repeats": [],
+ "watermark": {
+  "text": "AUBURN SEO",
+  "corner": "bl"
+ },
+ "audio": {
+  "voice_compress": "light",
+  "voice_lowpass_hz": 15000
+ },
+ "music": {
+  "sections": [
+   {
+    "src": "audio/music/mixkit-443.mp3",
+    "at": 0.0,
+    "until": 117.221,
+    "gain_db": -21.67
+   }
+  ],
+  "under_voice_lu": 16,
+  "voice_lufs": -20.4
+ },
+ "sfx": [],
+ "captions": {
+  "words_json": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_landingpage_howitworks_117s_16x9_v1_master.words.json",
+  "plate": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_landingpage_howitworks_117s_16x9_v1_captions.mov",
+  "pages": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_landingpage_howitworks_117s_16x9_v1.captions.json",
+  "engine": "html",
+  "style": "clean"
+ }
+}

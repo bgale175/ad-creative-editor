@@ -19,7 +19,7 @@ About 95% of the audience watches on a phone, on Facebook and Instagram Reels, w
 |---|---|---|
 | Top safe zone | 0 to 14% | nothing (Reels UI) |
 | Headline band | 14% to 28% | hook text, then B-roll labels and top callouts |
-| Head band | about 37% to 55% | the whole head, hair included, at the full camera frame (`base_zoom: 1.0` on the studio setup). Nothing ever touches it: graphics stay between the top safe line and 33%, captions under the chin (Bruce, 2026-12-10) |
+| Head band | about 31% to 59% | the whole head, hair included. Frame him at `base_zoom: 1.15`; the render's framing guard measures his face in every take and moves the frame up until the lowest chin clears the caption line (60.6%), then sets the floor for graphics just above the hair (about 29%). Nothing ever touches the head: QA fails a caption on the chin or a graphic on the hair (Bruce, 2026-12-10: "we really have to make sure this doesn't happen every single time"; "my head should be a little higher up"). Every take from one recording uses the same crop (`lock_crop`), so the background holds still across cuts; QA fails a crop that changes between takes (Bruce, 2026-12-10: "I can see the background shifts around a little bit each cut") |
 | Mid band | 42% to 50% | center callouts, picture-in-picture top edge |
 | Lower third | 50% to 55% | name tag, only during the hook |
 | Caption band | 55% to 65% | captions under the chin, one line (3 words max per page), baseline above the bottom safe zone |
@@ -121,3 +121,7 @@ Still camera, `reel` plates above the head (white or dark rounded cards, icon ti
 style `clean`, print fonts only (no serif italic or script anywhere), one soft sound per graphic entrance and a quiet bed.
 Details and the references behind it: brand/DESIGN.md, reference 8. Example EDL: batches/2026-12-10_HSV_reviews/work/edl/AL_reviews_97_dontwanttohear_warning_26s_9x16_v5.yaml.
 
+Added 2026-12-10 after Bruce's review of Ads 2, 3 and 5:
+- A coloured accent word never sits straight on the pale wall. Headline on a card, or the accent word on a solid block.
+- Every element is up at least 1.4 s before its graphic leaves; a graphic ends after the last word it illustrates, at a sentence break, and does not hang past it. QA: "every graphic element stays up long enough".
+- No "Details on the page" pill. Conditions go in the primary text and on the landing page.

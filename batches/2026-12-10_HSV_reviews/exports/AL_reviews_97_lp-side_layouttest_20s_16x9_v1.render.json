@@ -1,0 +1,136 @@
+{
+ "name": "AL_reviews_97_lp-side_layouttest_20s_16x9_v1",
+ "ratio": "16:9",
+ "size": [
+  1920,
+  1080
+ ],
+ "fps": 30,
+ "duration": 20.721333,
+ "clips": [
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 102.5,
+   "src_out": 107.45,
+   "at": 0.0,
+   "duration": 4.95,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 181.85,
+   "src_out": 187.75,
+   "at": 4.95,
+   "duration": 5.9,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 190.55,
+   "src_out": 194.75,
+   "at": 10.85,
+   "duration": 4.2,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6981.MOV",
+   "src_in": 205.15,
+   "src_out": 210.8,
+   "at": 15.05,
+   "duration": 5.65,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "zoom": 1.0,
+   "push": null,
+   "layout": "split"
+  }
+ ],
+ "broll": [],
+ "graphics": [
+  {
+   "type": "reel",
+   "text": "",
+   "at": 0.27,
+   "duration": 4.4,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.3
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 6.82,
+   "duration": 4.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.9
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 11.57,
+   "duration": 3.45,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.3
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 15.22,
+   "duration": 5.3,
+   "region": "top",
+   "engine": "html",
+   "last_in": 3.7
+  }
+ ],
+ "allow_repeats": [],
+ "watermark": {
+  "text": "AUBURN SEO",
+  "corner": "bl"
+ },
+ "audio": {
+  "voice_compress": "light",
+  "voice_lowpass_hz": 15000
+ },
+ "music": {
+  "sections": [
+   {
+    "src": "audio/music/mixkit-443.mp3",
+    "at": 0.0,
+    "until": 20.721,
+    "gain_db": -22.14
+   }
+  ],
+  "under_voice_lu": 16,
+  "voice_lufs": -20.9
+ },
+ "sfx": [],
+ "captions": {
+  "words_json": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_lp-side_layouttest_20s_16x9_v1_master.words.json",
+  "plate": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_lp-side_layouttest_20s_16x9_v1_captions.mov",
+  "pages": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_lp-side_layouttest_20s_16x9_v1.captions.json",
+  "engine": "html",
+  "style": "clean"
+ }
+}

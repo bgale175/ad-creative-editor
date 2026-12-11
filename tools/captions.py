@@ -82,11 +82,12 @@ def apply_fixes(words: list[dict], fixes: dict) -> list[dict]:
     return out
 
 
-def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_page: float = 0.35) -> list[list[dict]]:
+def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_page: float = 0.35,
+          phrase_breaks: bool = False) -> list[list[dict]]:
     """Caption pages. `max_chars` keeps every page on one line (Bruce, 2026-12-10: a two-line page sat higher and covered his
     chin); with it, a page shorter than `min_page` seconds joins its neighbour when the pair still fits, so pages never flash."""
     if max_chars:
-        return _chunk_one_line(words, max_words, max_chars, min_page)
+        return _chunk_one_line(words, max_words, max_chars, min_page, phrase_breaks)
     chunks, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
@@ -101,7 +102,11 @@ def chunk(words: list[dict], max_words: int, max_chars: int | None = None, min_p
     return chunks
 
 
-def _chunk_one_line(words: list[dict], max_words: int, max_chars: int, min_page: float) -> list[list[dict]]:
+DANGLING = {"a", "an", "the", "to", "for", "of", "in", "on", "at", "with", "and", "or", "but", "so", "if", "your", "my", "our",
+            "i", "you", "we", "they", "it", "every"}
+
+
+def _chunk_one_line(words: list[dict], max_words: int, max_chars: int, min_page: float, phrase_breaks: bool = False) -> list[list[dict]]:
     chunks, cur = [], []
     for i, w in enumerate(words):
         cur.append(w)
@@ -140,6 +145,22 @@ def _chunk_one_line(words: list[dict], max_words: int, max_chars: int, min_page:
                 chunks[i] = chunks[i - 1][-1:] + chunks[i]                 # borrow the previous word
                 chunks[i - 1] = chunks[i - 1][:-1]
         i += 1
+    if phrase_breaks:
+        # A page should not end on a word that belongs to the next phrase ("single review for / you." reads badly; "single
+        # review / for you." flows). Move a trailing connector to the next page when it was said without a pause before the
+        # next word, the next page still fits on one line, and the page it leaves stays up at least min_page (2026-12-10).
+        for i in [k for _ in range(2) for k in range(len(chunks) - 1)]:   # two passes: a move can free room for the page before it
+            moved = True
+            while moved and len(chunks[i]) > 1:
+                moved = False
+                last, nxt = chunks[i][-1], chunks[i + 1]
+                bare = re.sub(r"[^\w']", "", last["word"]).lower()
+                if (bare in DANGLING and last["word"][-1] not in ".?!,;:" and nxt[0]["start"] - last["end"] < 0.2
+                        and len(" ".join(x["word"] for x in [last] + nxt)) <= max_chars and len(nxt) + 1 <= max_words + 1
+                        and last["start"] - chunks[i][0]["start"] >= min_page):
+                    chunks[i + 1] = [last] + nxt
+                    chunks[i] = chunks[i][:-1]
+                    moved = True
     return chunks
 
 

@@ -1287,3 +1287,66 @@ def test_one_line_caption_pages_do_not_flash_or_cross_sentences():
     pages = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20)]
     assert pages[0] == "Alabama contractors" and all(len(p) <= 20 for p in pages)
     assert "hear this." in pages and not any("this. company" in p for p in pages)
+
+
+def test_caption_phrase_breaks_move_dangling_connectors():
+    w = lambda word, a, b: {"word": word, "start": a, "end": b}
+    words = [w("reply", 0.0, .3), w("to", .3, .45), w("every", .5, .8), w("single", .85, 1.15), w("review", 1.2, 1.55),
+             w("for", 1.55, 1.8), w("you.", 1.8, 2.3)]
+    plain = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20)]
+    smart = [" ".join(x["word"] for x in c) for c in captions.chunk(words, 3, max_chars=20, phrase_breaks=True)]
+    assert plain == ["reply to every", "single review for", "you."]          # the approved default is unchanged
+    assert smart[-1] == "for you." and not any(p.endswith(" for") for p in smart) and all(len(p) <= 20 for p in smart)
+
+
+def test_last_entrance_reads_the_latest_element_of_a_reel_plate():
+    body = ('<div class="pill pop" style="animation-delay:.35s">a</div>'
+            '<div class="pill beat" style="animation-delay:2.12s, 2.7s;font-size:1em">b</div>')
+    assert plates.last_entrance({"body": body}) == 2.7
+    assert plates.last_entrance({"body": "<div>still</div>"}) == 0.0
+
+
+def test_framing_guard_moves_the_speaker_up_until_the_chin_clears_the_captions(monkeypatch):
+    # Bruce, 2026-12-10: after a zoom the caption sat on his chin; the render must measure and fix it every time.
+    cfg = {"captions": {"style": "clean", "position": "lower"}, "edit": {}}
+    cap_top = render.caption_text_top(cfg, {}, "9:16")
+    assert 0.59 < cap_top < 0.62                                   # measured 60.6% on a real render
+    assert render.caption_text_top(cfg, {"caption_position": "high"}, "9:16") is None
+    monkeypatch.setattr(render, "display_size", lambda v: (2160, 3840))
+    monkeypatch.setattr(render, "face_boxes", lambda path, a, b, fps=3.0: [(0.42, 0.58), (0.43, 0.60)])   # source fractions
+    clip = {"still": False, "path": "x.mov", "in": 0.0, "out": 4.0, "vstream": {}, "zoom": 1.15, "_focus": (0.5, 0.5), "_face_y": 0.52}
+    edl = {"clips": [clip]}
+    info = render.framing_guard(edl, cfg, "9:16")
+    assert info["shift"] > 0.02 and clip["_face_y"] < 0.50          # the frame moved up
+    assert info["chin_max"] <= info["chin_limit"] + 0.002           # and the lowest chin now clears the caption line
+    assert info["graphics_floor"] < info["hair_top"] < info["face_top"]
+    # a speaker who already sits high is left alone
+    clip2 = {**clip, "_face_y": 0.40}
+    info2 = render.framing_guard({"clips": [clip2]}, cfg, "9:16")
+    assert info2["shift"] == 0.0 and clip2["_face_y"] == 0.40
+    assert render.framing_guard({"clips": [clip2], "chin_guard": False}, cfg, "9:16") is None
+
+
+def test_takes_from_one_recording_share_one_crop():
+    # Bruce, 2026-12-10: zoomed in, every cut re-cropped around the face and the wall behind him jumped.
+    clips = [{"path": "a.mov", "_focus": (0.52, 0.50), "_focus_auto": True},
+             {"path": "a.mov", "_focus": (0.55, 0.49), "_focus_auto": True},
+             {"path": "a.mov", "_focus": (0.50, 0.51), "_focus_auto": True},
+             {"path": "b.mov", "_focus": (0.40, 0.45), "_focus_auto": True},
+             {"path": "a.mov", "_focus": (0.30, 0.30)}]                      # set by hand in the EDL: left alone
+    assert render.lock_focus(clips) == 2
+    assert {c["_focus"] for c in clips[:3]} == {(0.52, 0.50)}                 # the median take's point, shared
+    assert clips[3]["_focus"] == (0.40, 0.45) and clips[4]["_focus"] == (0.30, 0.30)
+    side = {"clips": [{"src": "a.mov", "zoom": 1.15, "focus": [0.52, 0.5]}, {"src": "a.mov", "zoom": 1.15, "focus": [0.55, 0.49]}]}
+    assert qa.crop_steady(side)[0]["status"] == "FAIL"
+    side["clips"][1]["focus"] = [0.52, 0.5]
+    assert qa.crop_steady(side)[0]["status"] == "PASS"
+
+
+def test_a_stray_face_reading_cannot_move_the_frame():
+    # Ad 3, 2026-12-10: one false "face" at 98% of the height pushed the whole ad up 45%.
+    good = [(0.39, 0.58), (0.40, 0.575), (0.392, 0.581), (0.395, 0.578)]
+    assert render.steady_faces(good + [(0.90, 0.978)]) == good
+    assert render.steady_faces(good + [(0.45, 0.50)]) == good          # a tiny box inside the face is dropped too
+    assert render.steady_faces(good[:2]) == good[:2]                   # too few readings to judge: left alone
+

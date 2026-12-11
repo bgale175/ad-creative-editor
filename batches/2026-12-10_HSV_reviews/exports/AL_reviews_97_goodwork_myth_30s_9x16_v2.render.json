@@ -1,0 +1,311 @@
+{
+ "name": "AL_reviews_97_goodwork_myth_30s_9x16_v2",
+ "ratio": "9:16",
+ "size": [
+  1440,
+  2560
+ ],
+ "fps": 30,
+ "duration": 30.291334,
+ "clips": [
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 161.62,
+   "src_out": 164.95,
+   "at": 0.0,
+   "duration": 3.33,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 25.22,
+   "src_out": 26.02,
+   "at": 3.33,
+   "duration": 0.8,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 30.8,
+   "src_out": 34.42,
+   "at": 4.13,
+   "duration": 3.62,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 38.48,
+   "src_out": 38.875,
+   "at": 7.75,
+   "duration": 0.395,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 39.215,
+   "src_out": 40.25,
+   "at": 8.145,
+   "duration": 1.035,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 46.68,
+   "src_out": 50.22,
+   "at": 9.18,
+   "duration": 3.54,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 97.85,
+   "src_out": 102.45,
+   "at": 12.72,
+   "duration": 4.6,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 110.7,
+   "src_out": 115.45,
+   "at": 17.32,
+   "duration": 4.75,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 122.75,
+   "src_out": 126.15,
+   "at": 22.07,
+   "duration": 3.4,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  },
+  {
+   "src": "raw/2026-12-10/IMG_6977.MOV",
+   "src_in": 134.54,
+   "src_out": 139.34,
+   "at": 25.47,
+   "duration": 4.8,
+   "focus": [
+    0.531,
+    0.5
+   ],
+   "zoom": 1.15,
+   "push": null,
+   "layout": "full"
+  }
+ ],
+ "broll": [],
+ "graphics": [
+  {
+   "type": "reel",
+   "text": "",
+   "at": 0.0,
+   "duration": 1.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.0,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 1.64,
+   "duration": 2.83,
+   "region": "top",
+   "engine": "html",
+   "last_in": 1.43,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 4.5,
+   "duration": 3.52,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.12,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 8.08,
+   "duration": 1.4,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.0,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 9.53,
+   "duration": 3.57,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.17,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 13.16,
+   "duration": 3.91,
+   "region": "top",
+   "engine": "html",
+   "last_in": 2.41,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 17.37,
+   "duration": 2.05,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.65,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 19.48,
+   "duration": 2.87,
+   "region": "top",
+   "engine": "html",
+   "last_in": 1.47,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 22.41,
+   "duration": 2.81,
+   "region": "top",
+   "engine": "html",
+   "last_in": 0.0,
+   "zone_bottom": 0.3012
+  },
+  {
+   "type": "reel",
+   "text": "",
+   "at": 25.37,
+   "duration": 4.6,
+   "region": "top",
+   "engine": "html",
+   "last_in": 1.85,
+   "zone_bottom": 0.3012
+  }
+ ],
+ "framing": {
+  "chin_max": 0.5944,
+  "shift": 0.0474,
+  "caption_top": 0.6063,
+  "chin_limit": 0.5943,
+  "face_top": 0.3751,
+  "face_h": 0.1797,
+  "hair_top": 0.3212,
+  "graphics_floor": 0.3012
+ },
+ "allow_repeats": [],
+ "audio": {
+  "voice_compress": "light",
+  "voice_lowpass_hz": 15000
+ },
+ "music": {
+  "sections": [
+   {
+    "src": "audio/music/mixkit-766.mp3",
+    "at": 0.0,
+    "until": 30.291,
+    "gain_db": -21.0
+   }
+  ],
+  "under_voice_lu": 10,
+  "voice_lufs": -21.4
+ },
+ "sfx": [
+  {
+   "at": 3.15,
+   "name": "audio/sfx/click.wav"
+  },
+  {
+   "at": 10.95,
+   "name": "audio/sfx/typing.wav"
+  },
+  {
+   "at": 13.24,
+   "name": "audio/sfx/pop.wav"
+  },
+  {
+   "at": 15.65,
+   "name": "audio/sfx/click.wav"
+  },
+  {
+   "at": 19.65,
+   "name": "audio/sfx/pop.wav"
+  }
+ ],
+ "captions": {
+  "words_json": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_goodwork_myth_30s_9x16_v2_master.words.json",
+  "plate": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_goodwork_myth_30s_9x16_v2_captions.mov",
+  "pages": "/Users/brucegale/Documents/GitHub/ad-creative-editor/batches/2026-12-10_HSV_reviews/work/cuts/AL_reviews_97_goodwork_myth_30s_9x16_v2.captions.json",
+  "engine": "html",
+  "style": "clean"
+ }
+}
