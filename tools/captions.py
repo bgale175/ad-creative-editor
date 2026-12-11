@@ -161,6 +161,15 @@ def _chunk_one_line(words: list[dict], max_words: int, max_chars: int, min_page:
                     chunks[i + 1] = [last] + nxt
                     chunks[i] = chunks[i][:-1]
                     moved = True
+    # The button name stays on one page: "Tap the Learn / More button" split the thing the viewer is told to tap (2026-12-10).
+    bare = lambda w: re.sub(r"[^\w']", "", w["word"]).lower()
+    for i in range(len(chunks) - 1):
+        a, b = chunks[i], chunks[i + 1]
+        if bare(a[-1]) == "learn" and bare(b[0]) == "more":
+            if len(a) > 1 and len(" ".join(x["word"] for x in a[-1:] + b)) <= max_chars:
+                chunks[i], chunks[i + 1] = a[:-1], a[-1:] + b
+            elif len(" ".join(x["word"] for x in a + b[:1])) <= max_chars and len(b) > 1:
+                chunks[i], chunks[i + 1] = a + b[:1], b[1:]
     return chunks
 
 
@@ -224,13 +233,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
 
+MIN_PAGE_HOLD = 0.6   # seconds a page stays up when a pause or a cut follows it
+
+
 def page_end(chunks: list[list[dict]], n: int) -> float:
+    """When a page leaves the screen. It holds until the next page when that one follows closely. Before a pause or a cut
+    it used to leave the instant its last word ended, so a one-word page ("this.", "ringing.") flashed for 0.15 s
+    (found in the 2026-12-10 review); now it stays at least MIN_PAGE_HOLD from its start, never past the next page."""
     c = chunks[n]
-    end = c[-1]["end"]
+    start, end = c[0]["start"], c[-1]["end"]
     if n + 1 < len(chunks):
         nxt = chunks[n + 1][0]["start"]
-        return nxt if nxt - end < HOLD_GAP else end
-    return end + 0.3
+        return nxt if nxt - end < HOLD_GAP else min(nxt, max(end, start + MIN_PAGE_HOLD))
+    return max(end + 0.3, start + MIN_PAGE_HOLD)
 
 
 def word_text(w: dict, uppercase: bool) -> str:

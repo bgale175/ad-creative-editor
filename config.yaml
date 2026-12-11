@@ -50,7 +50,7 @@ captions:
   keywords: []                 # words to force-highlight in accent color, e.g. ["reviews", "Huntsville"]
   keywords_neg: []             # pain and cost words shown in red, e.g. ["losing", "cost", "missed"]
   keywords_pos: []             # win and outcome words shown in green, e.g. ["booked", "ranked", "calls"]
-  fixes: {"ninety seven": "$97"}   # transcript spelling fixes; numbers as numerals (visual-style.md). Swap prices get theirs when used, e.g. {"auburn seo": "AuburnSEO", "opelika": "Opelika"}
+  fixes: {"ninety seven bucks": "97 bucks", "ninety seven": "$97", "fifteen": "15"}   # transcript spelling fixes; numbers as numerals (visual-style.md). Swap prices get theirs when used, e.g. {"auburn seo": "AuburnSEO", "opelika": "Opelika"}
   drop_fillers: true           # captions never show um, uh, erm (tools/fillers.py --apply cuts them from the audio too)
 
 audio:

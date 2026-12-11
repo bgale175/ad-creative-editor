@@ -57,6 +57,12 @@ One look per batch still holds; this is the second look available, from referenc
 - Grade: `look: {temperature: 5200, vignette: 0.35}` on dim indoor footage; skip it outdoors.
 - Still one graphic per idea, still 2-3 s each, still a low music bed. The cute comes from warmth, pastels and the bob, not from more things on screen.
 
+## The tier list look (board on top, speaker below)
+- For a ranking video. `layout: split` on every clip, `backdrop: {style: plain, bg: '#242222', bg2: '#242222'}`, `caption_position: mid` with `caption_top` set so the one-line caption sits between the board and the speaker band.
+- One `reel` plate for the whole ad holds the board: near-black rows with black separators, label blocks S #FF7F7F, A #FFBF7F, B #FFDF7F, C #FFFF7F, D #BFFF7F, a gear and arrows column on the right, a two-line title above (grey kicker, white line, coral accent). Never the TierMaker name or logo.
+- An item appears as a white card with a cursor while the voice reads it, then drops into its row as an icon tile plus name on the speaker's word, with a pop. The title line changes for the problem, fix, price and CTA after the list; the board never leaves.
+- Reference EDL: `batches/2026-12-10_HSV_reviews/work/edl/AL_reviews_97_tierlist_ranking_52s_9x16_v1.yaml`.
+
 ## The studio look (dark stage, glowing panel)
 
 The third look, from reference 5 in `brand/DESIGN.md`. Use it when the batch is mechanism-heavy and the graphics carry the argument.

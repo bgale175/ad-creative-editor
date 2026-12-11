@@ -128,7 +128,7 @@
   {
    "check": "captions inside safe zone",
    "status": "PASS",
-   "detail": "50 pages in the caption band (container bounded by the safe zone)"
+   "detail": "49 pages in the caption band (container bounded by the safe zone)"
   },
   {
    "check": "caption pages readable",
