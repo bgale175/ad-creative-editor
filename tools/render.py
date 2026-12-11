@@ -1264,7 +1264,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
         box = edl.get("_panel_box")
         if corner in ("panel-br", "panel-bl") and box:
             # Inside the speaker panel of a side layout (margins count from the panel's edges). The bottom-left of the panel is
-            # where his hands move; the bottom-right is desk (landing page video, 2026-12-11).
+            # where his hands move; the bottom-right is desk (landing page video, 2026-12-11). Bruce chose bottom-left anyway (panel-bl, v3).
             bx, by, bw, bh = box
             x = f"{bx + bw}-text_w-{mx}" if corner == "panel-br" else f"{bx + mx}"
             y = f"{by + bh}-text_h-{my}"
