@@ -17,7 +17,7 @@ offer:
   name: Google review system for contractors   # e.g. "Automated Google Review Engine" or "$0-down contractor website"
   what_they_get: "Done-for-you Google review requests (3 texts over 7 days after each job, past customers too) and a reply to every review"            # concrete deliverables
   price: "$97/month, $0 setup"                    # write "undecided" if undecided; ads will then never state a price
-  risk_reversal: "Month to month, no charge until live; refund if zero new reviews in 30 days with 50 customers entered (Terms 7.10); show Details on the page"            # only what you actually offer (guarantee, no contract, cancel anytime)
+  risk_reversal: "Month to month, no charge until live; refund if zero new reviews in 30 days with 50 customers entered (Terms 7.10); no on-screen Details pill (Bruce, 2026-12-10), the conditions go in the primary text and on the page"            # only what you actually offer (guarantee, no contract, cancel anytime)
   urgency_or_scarcity: none      # only REAL constraints, or "none"
   conversion_event: booked_call         # instant_form_lead | booked_call | landing_page_view
   destination: https://auburnseo.com/googlereviews              # Instant Form, GHL funnel URL, or booking link
@@ -78,6 +78,10 @@ edit:                          # defaults for tools/render.py (what an editor do
   auto_alternate_zoom: no      # still camera (Bruce, 2026-12-10: "stop making the camera shake... stop doing the zoom-ins"); yes = alternate 1.0 and alternate_zoom on jump cuts
   alternate_zoom: 1.08
   face_y: 0.41                 # where the face centre sits in a full-frame shot (0.5 = centred). 0.43 keeps captions under the chin and room for a label above the head (Bruce, 2026-12-10); needs zoom room, so waist-up 4K footage uses base_zoom 1.2 in the EDL
+  lock_crop: true              # takes from the same recording share one crop, so the background never shifts on a cut (Bruce, 2026-12-10)
+  chin_guard: true             # every render measures the face and moves the frame up until the chin clears the captions; also sets the floor for graphics above the hair (Bruce, 2026-12-10)
+  chin_gap: 0.016              # clear space between the lowest chin and the caption line, as a fraction of the frame height
+  hair_allow: 0.30             # hair above the detected face box, as a fraction of the face height (curly hair); hair_gap: 0.02 is the space kept above it
   settle_cuts: 0               # every cut after the first opens pushed in by this and settles over 0.25 s; `settle: 0` on a clip disables
   look: {contrast: 1.03, saturation: 1.06}   # light, consistent grade on A-roll; remove to pass footage through untouched
   split_style: band            # band (full-width speaker band) | panel (rounded inset panel with a brand glow) for `layout: split`

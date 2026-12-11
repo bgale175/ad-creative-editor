@@ -301,6 +301,16 @@ def sidecar_checks(sidecar: dict, duration: float, ratio: str | None = None) -> 
              or (g["type"] == "takeover" and g["duration"] < 0.6)]
     res.append(check("graphics stay up long enough to read", "PASS" if not short else "WARN",
                      "ok" if not short else f"{len(short)} graphics under 1.4 s"))
+    # An element that pops in and leaves with its graphic a moment later looks unprofessional (Bruce, 2026-12-10, "never asked"
+    # was up 0.65 s). Each element needs its entrance (about 0.3 s), time to be read, and the exit (0.3 s).
+    # Only graphics built from staggered elements (reel plates with their own entrance delays); a single-piece plate is
+    # covered by the check above.
+    late = [(g, g["duration"] - g["last_in"]) for g in sidecar.get("graphics", []) if (g.get("last_in") or 0) > 0]
+    bad, tight = [x for x in late if x[1] < 1.0], [x for x in late if 1.0 <= x[1] < 1.3]
+    res.append(check("every graphic element stays up long enough", "FAIL" if bad else "WARN" if tight else "PASS",
+                     "ok: each element is up 1.3 s or more" if not (bad or tight) else
+                     "; ".join(f"graphic at {g['at']:.1f}s: last element up only {left:.2f}s" for g, left in (bad + tight)[:6])
+                     + "; bring it in sooner, hold the graphic longer, or start the next one later"))
     hook = next((g for g in sidecar.get("graphics", []) if g["type"] in ("hook_text", "hook") and g["at"] == 0.0), None)
     res.append(check("headline on frame 1", "PASS" if hook else "WARN",
                      f'"{hook.get("text", "")}" for {hook["duration"]}s' if hook else "no hook_text in the EDL; the text hook must be on screen from frame 1"))
@@ -400,6 +410,72 @@ def frame_scan(path: Path, fps: int = 10) -> list[dict]:
                  "none" if not flashes else "at " + ", ".join(f"{t}s" for t in flashes[:8]))]
     res.append(check("no frozen stretch over 3s", "PASS" if not frozen else "WARN",
                      "none" if not frozen else "from " + ", ".join(f"{t}s" for t in frozen[:5]) + " (a still or a static graphic held too long?)"))
+    return res
+
+
+def crop_steady(sidecar: dict) -> list[dict]:
+    """One crop per camera setup (Bruce, 2026-12-10: "I can see the background shift around a little bit each cut").
+    Takes from the same source file at the same zoom must share one focus point, or the wall jumps on every cut."""
+    groups: dict[tuple, set] = {}
+    for c in sidecar.get("clips") or []:
+        if c.get("focus") and not c.get("push"):
+            groups.setdefault((c.get("src"), c.get("zoom"), c.get("layout")), set()).add(tuple(c["focus"]))
+    if not groups:
+        return []
+    bad = {k: v for k, v in groups.items() if len(v) > 1}
+    if not bad:
+        return [check("one crop per camera setup", "PASS", "every take from the same recording uses the same crop, so the background holds still across cuts")]
+    src, spread = max(((k[0], max(max(f[i] for f in v) - min(f[i] for f in v) for i in (0, 1))) for k, v in bad.items()), key=lambda t: t[1])
+    return [check("one crop per camera setup", "FAIL" if spread > 0.004 else "WARN",
+                  f"takes from {Path(str(src)).name} are cropped {spread * 100:.1f}% apart, so the background jumps on cuts; leave lock_crop on and drop per-clip focus values")]
+
+
+def head_clearance(path: Path, sidecar: dict) -> list[dict]:
+    """Captions never on the chin, graphics never on the hair (Bruce, 2026-12-10: "we really have to make sure this doesn't
+    happen every single time"). Measured on the finished file: the face in every sampled frame against the real caption
+    plate and the floor of the graphics above the head."""
+    try:
+        import numpy as np
+        import render  # noqa: WPS433
+    except ImportError:
+        return []
+    clips = [c for c in sidecar.get("clips", []) if c.get("src") != "end_card"]
+    if not clips or all(c.get("layout") == "split" for c in clips):
+        return []      # split and side layouts keep the speaker in his own panel
+    boxes = render.face_boxes(path, fps=4.0)
+    if not boxes:
+        return [check("captions and graphics clear of the head", "WARN", "no face found to measure against")]
+    chin = max(b for _, b in boxes)
+    top = min(t for t, _ in boxes)
+    hs = sorted(b - t for t, b in boxes)
+    hair = top - 0.30 * hs[len(hs) // 2]
+    res = []
+    cap = sidecar.get("captions") or {}
+    plate, pages_json = cap.get("plate"), cap.get("pages")
+    if plate and pages_json and Path(plate).exists() and Path(pages_json).exists():
+        pages = json.loads(Path(pages_json).read_text())
+        step = max(1, len(pages) // 12)
+        cap_top = None
+        for p in pages[::step]:
+            t = (p["start"] + p["end"]) / 2
+            raw = subprocess.run([ffmpeg(), "-nostdin", "-v", "error", "-ss", f"{t:.3f}", "-i", str(plate), "-frames:v", "1",
+                                  "-vf", "alphaextract,scale=180:320", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+            if len(raw) < 180 * 320:
+                continue
+            rows = np.where(np.frombuffer(raw[: 180 * 320], np.uint8).reshape(320, 180).max(axis=1) > 90)[0]
+            if len(rows):
+                cap_top = min(cap_top, rows[0] / 320) if cap_top is not None else rows[0] / 320
+        if cap_top is not None and cap_top > 0.45:      # captions under the face (not the above-the-head position)
+            gap = cap_top - chin
+            res.append(check("captions clear of the chin", "FAIL" if gap < 0.0 else "WARN" if gap < 0.006 else "PASS",
+                             f"lowest chin at {chin * 100:.1f}% of the height, captions start at {cap_top * 100:.1f}%"
+                             + ("" if gap >= 0.006 else "; move the speaker up (lower face_y) so the chin clears the captions")))
+    floors = [g["zone_bottom"] for g in sidecar.get("graphics", []) if g.get("zone_bottom")]
+    if floors:
+        worst = max(floors)
+        res.append(check("graphics clear of the hair", "FAIL" if worst > hair + 0.002 else "PASS",
+                         f"graphics end at {worst * 100:.1f}% of the height, hair starts at about {hair * 100:.1f}%"
+                         + ("" if worst <= hair + 0.002 else "; lower zone_bottom or move the speaker down")))
     return res
 
 
@@ -670,6 +746,8 @@ def qa_one(path: Path, qa_dir: Path, target: float, tp_max: float, script: Path 
         results += lull_scan(path)
         if sidecar:
             results += plate_over_face(path, sidecar)
+            results += head_clearance(path, sidecar)
+            results += crop_steady(sidecar)
             results += seam_checks(path, sidecar)
             results += pace_checks(sidecar, meta["duration"])
             if review:

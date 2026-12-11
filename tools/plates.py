@@ -191,6 +191,14 @@ def fill(name: str, values: dict) -> str:
     return re.sub(r"\{\{[a-z_]+\}\}", "", t)
 
 
+def last_entrance(spec: dict) -> float:
+    """Seconds into a plate when its last element starts to appear (the largest animation-delay in a reel body).
+    QA uses it: an element that pops in and leaves with the plate a moment later reads as a glitch (Bruce, 2026-12-10)."""
+    ds = [float(x) for m in re.finditer(r"animation-delay:\s*([^;\"']+)", str(spec.get("body") or ""))
+          for x in re.findall(r"-?[\d.]+(?=s)", m.group(1))]
+    return max(ds) if ds else 0.0
+
+
 def region_of(spec: dict) -> str:
     """Where the plate sits, for QA (face overlap) and the sidecar."""
     kind = spec["type"]
@@ -250,6 +258,14 @@ def build_html(spec: dict, width: int, height: int, cfg: dict) -> str:
         # `{{icon:star}}`, `{{icon:ui:phone-call|#fff}}` or `{{icon:google}}` drop an inline SVG (lucide or simple-icons) sized to the parent
         body = body.replace("★", '<span class="st">' + icon_svg("ui:star", 100) + "</span>")   # the brand font has no star glyph
         body = re.sub(r"\{\{icon:([\w:-]+)(?:\|([^}]+))?\}\}", lambda m: icon_svg(m.group(1), 100, m.group(2)), body)
+        st = spec.get("_stage")
+        if st:
+            # Side layout (16:9): the graphic is centred on the stage beside the speaker and sized from the stage width.
+            cy = st["y"] + st["h"] * float(spec.get("stage_y") if spec.get("stage_y") is not None else 0.44)
+            stage_css = (f":root{{--u:{st['w'] / 100 * float(spec.get('scale') or 0.86):.2f}px}}"
+                         f".wrap{{left:{st['x'] + st['w'] / 2:.0f}px;top:{cy:.0f}px;width:{st['w'] * 0.92:.0f}px;transform:translate(-50%,-50%)}}"
+                         "@keyframes leave{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-50%) translateY(calc(-1.5*var(--u))) scale(.97)}}")
+            return fill("reel", {"theme": th, "css": stage_css + str(spec.get("css") or ""), "body": body, "top": "0.000", "zone_bottom": "1.000"})
         return fill("reel", {"theme": th, "css": str(spec.get("css") or ""), "body": body,
                              "top": f"{float(spec.get('top') if spec.get('top') is not None else 0.005):.3f}",
                              "zone_bottom": f"{float(spec.get('zone_bottom') or 0.33):.3f}"})   # graphics end above the head
@@ -597,8 +613,13 @@ def captions_html(spec: dict, th: str, size: int) -> str:
                       + "\n".join(pages[n_low:]))
         high = False
     position = "high" if high else (str(spec.get("position")) if str(spec.get("position") or "") in ("mid", "seam") else "")
-    return fill("captions", {"theme": th, "size": size, "style": style, "uc": "uc" if spec.get("uppercase") else "",
+    if str(spec.get("position") or "") == "stage":
+        position = "instage"   # not "stage": that class is the plate's own full-frame wrapper
+    html_ = fill("captions", {"theme": th, "size": size, "style": style, "uc": "uc" if spec.get("uppercase") else "",
                              "position": position, "pages_html": pages_html})
+    if spec.get("stage_css"):
+        html_ = html_.replace("</style>", str(spec["stage_css"]) + "</style>", 1)
+    return html_
 
 
 def card_html(spec: dict, width: int, height: int, cfg: dict, duration: float) -> str:

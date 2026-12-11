@@ -19,6 +19,7 @@ What a trained editor checks by reflex. The tools catch most of it; this is the 
 - [ ] QA "cut lands in speech" clean: no seam where the audio is hot on both sides. If flagged, move the cut or raise `snap_cuts` for that clip.
 - [ ] QA "pacing" clean: no gap over 4 s without a visual event in the first 10 s, or over 6 s after; SFX not denser than one per 2 s, never two within 0.4 s.
 - [ ] Hook payoff: a hook that promised structure ("3 truths") structures the body and pays off before the CTA (Fraser Cottrell, V10).
+- [ ] Step through every cut: the background must not move. Takes from one recording share one crop (`lock_crop`); a wall that shifts a few pixels on each cut reads as a glitch once the frame is zoomed in (Bruce, 2026-12-10). QA: "one crop per camera setup".
 
 ## Text and graphics
 - [ ] Every text element sits inside the safe zone (QA geometry) and is readable at 360 px wide.

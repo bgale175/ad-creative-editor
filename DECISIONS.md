@@ -19,3 +19,14 @@ Concept type: `new` = a genuinely different concept; `iteration` = a variant of 
 - **Decision:** Bruce's three reference reels are code-rendered motion graphics (Remotion, HyperFrames, FFmpeg and Claude Code are named on screen), so the look is built as the `reel` plate type in tools/plates.py, not with Higgsfield or another paid generative tool.
 - **Evidence:** the reels' own on-screen tool names; Ad 1 v5 rendered with the new plates.
 - **Bruce asked:** "do I need to connect Higgsfield and buy credits... If not, prove to me you can do it well." Ad 1 v5 is the proof, waiting for his verdict.
+
+## 2026-12-10 - Landing page video uses the side layout at 16:9
+- **Decision:** the landing page video is cut at 16:9 with Bruce in a rounded portrait panel on the left and graphics plus captions on a clean light stage beside him (`split: {style: side}`), not a full-frame crop of the vertical footage.
+- **Evidence:** two 20 s tests rendered from the same takes. The tight 16:9 crop is a close-up with room only for small graphics next to his hair; the side layout keeps him chest-up with his hands and gives every graphic a full-size, readable stage where nothing can touch his head.
+- **Bruce said:** "this one is really good" (the side test).
+
+## 2026-12-10 - Framing is measured, never set by eye
+- **Decision:** every render runs a framing guard (face measured in every take): the frame moves up until the lowest chin clears the caption line, and graphics above the head end above the measured hair line. QA fails a caption on the chin or a graphic on the hair.
+- **Evidence:** at `base_zoom: 1.15` with only the hair line held, the chin reached 62.7-65.0% of the frame in Ads 1, 2, 3 and 5 while captions start at 60.6% and cannot go lower (bottom safe line). After the guard: Ad 5 chin at 59.7%, graphics end at 29.2%, hair at about 30.7%.
+- **Bruce said:** "the caption is cutting off my chin again... We really have to make sure this doesn't happen every single time" and "my head should be a little higher up on the screen".
+

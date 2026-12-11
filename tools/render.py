@@ -312,6 +312,132 @@ def auto_focus(path: Path, t_in: float, t_out: float, samples: int = 5) -> tuple
     return (xs[len(xs) // 2], ys[len(ys) // 2])
 
 
+def face_boxes(path: Path, t_in: float | None = None, t_out: float | None = None, fps: float = 3.0) -> list[tuple[float, float]]:
+    """(top, bottom) of the speaker's face box in every sampled frame, as fractions of the frame height. The bottom edge
+    is about the chin. One decode pass; used by the framing guard and by QA."""
+    detect = face_detector()
+    if detect is None:
+        return []
+    import numpy as np
+
+    w, h = display_size(video_stream(probe(path)))
+    sw = 360
+    sh = even(h * sw / w)
+    cut = ["-ss", f"{t_in:.3f}", "-t", f"{max(0.1, t_out - t_in):.3f}"] if t_in is not None and t_out is not None else []
+    raw = subprocess.run([ffmpeg(), "-nostdin", "-v", "error", *cut, "-i", str(path), "-vf", f"fps={fps},scale={sw}:{sh}",
+                          "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
+    out = []
+    for k in range(len(raw) // (sw * sh * 3)):
+        img = np.frombuffer(raw[k * sw * sh * 3:(k + 1) * sw * sh * 3], np.uint8).reshape(sh, sw, 3)
+        faces = detect(img)
+        if faces:
+            x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
+            out.append((y / sh, (y + fh) / sh))
+    return steady_faces(out)
+
+
+def steady_faces(boxes: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Drop stray detections (a hand or a pattern read as a face): keep the boxes whose centre sits within one face
+    height of the median face and whose size is within half of it. One false box at the bottom of a frame once pushed a
+    whole ad up 45% (Ad 3, 2026-12-10)."""
+    if len(boxes) < 3:
+        return boxes
+    mids, hs = sorted((t + b) / 2 for t, b in boxes), sorted(b - t for t, b in boxes)
+    mid, h = mids[len(mids) // 2], hs[len(hs) // 2]
+    return [(t, b) for t, b in boxes if abs((t + b) / 2 - mid) <= h and 0.5 * h <= (b - t) <= 1.5 * h]
+
+
+def caption_text_top(cfg: dict, edl: dict, ratio: str) -> float | None:
+    """Where the top of a one-line caption sits (fraction of the frame height) for captions in the default lower position."""
+    c = cfg.get("captions") or {}
+    if str(edl.get("caption_position") or c.get("position") or "lower") != "lower":
+        return None
+    import plates as pl  # noqa: WPS433
+
+    style = str(edl.get("caption_style") or c.get("style") or "pill")
+    font = float(pl.SIZES["captions"]) * (0.86 if style == "clean" else 1.0)
+    box_top = 1.0 - SAFE_ZONES[ratio][1] - 0.004 - font * 1.22      # the caption line box (captions.html)
+    return box_top + font * 0.17                                    # the letters (with their shadow) start a little below the line-box top; measured 60.6% on a 9:16 clean caption
+
+
+def lock_focus(clips: list[dict]) -> int:
+    """One crop per camera setup (Bruce, 2026-12-10: "every time the video cuts... it crops differently. I can see the
+    background shift around a little bit each cut"). The face is found per take, so once the frame is zoomed in each
+    take got its own crop and the wall jumped on every cut. Takes from the same source file share one focus point (the
+    median of their face positions), so the crop is identical across cuts and only the speaker moves.
+    A clip with its own `focus:` in the EDL keeps it. Returns how many clips were changed."""
+    groups: dict[str, list[dict]] = {}
+    for c in clips:
+        if c.get("_focus_auto") and not c.get("still"):
+            groups.setdefault(str(c.get("path") or c.get("src")), []).append(c)
+    changed = 0
+    for cs in groups.values():
+        xs, ys = sorted(c["_focus"][0] for c in cs), sorted(c["_focus"][1] for c in cs)
+        mid = (xs[len(xs) // 2], ys[len(ys) // 2])
+        for c in cs:
+            if c["_focus"] != mid:
+                c["_focus"] = mid
+                changed += 1
+    return changed
+
+
+def framing_guard(edl: dict, cfg: dict, ratio: str) -> dict | None:
+    """Captions never on the chin, graphics never on the hair (Bruce, 2026-12-10: "we really have to make sure this
+    doesn't happen every single time"). Measures the speaker's face across every full-frame take, and if the chin would
+    reach the caption line it moves the framing up until it clears. It also returns the highest line a graphic above the
+    head may reach, which the reel plates use as their floor."""
+    e = cfg.get("edit") or {}
+    if not edl.get("chin_guard", e.get("chin_guard", True)):
+        return None
+    cap_top = caption_text_top(cfg, edl, ratio)
+    rows = []
+    for c in edl["clips"]:
+        if c["still"] or c.get("layout") == "split" or c.get("push") or "_focus" not in c:
+            continue
+        boxes = face_boxes(c["path"], c["in"], c["out"], fps=8.0)   # dense: a nod between samples once left the chin 0.4% off the caption
+        if boxes:
+            rows.append((c, boxes))
+    if not rows:
+        return None
+
+    def in_frame(c, v):
+        src_w, src_h = display_size(c["vstream"])
+        cw, ch, x, y = crop_box(src_w, src_h, ratio, c["_focus"], float(c.get("zoom") or 1.0), c["_face_y"])
+        return (v * src_h - y) / ch
+
+    def measure():
+        chin = max(in_frame(c, b) for c, boxes in rows for _, b in boxes)
+        top = min(in_frame(c, t) for c, boxes in rows for t, _ in boxes)
+        heights = sorted(in_frame(c, b) - in_frame(c, t) for c, boxes in rows for t, b in boxes)
+        return chin, top, heights[len(heights) // 2]
+
+    chin, top, face_h = measure()
+    info = {"chin_max": round(chin, 4), "shift": 0.0}
+    if cap_top is not None:
+        limit = cap_top - float(edl.get("chin_gap", e.get("chin_gap", 0.016)))
+        info["caption_top"], info["chin_limit"] = round(cap_top, 4), round(limit, 4)
+        over = chin - limit
+        cap = float(edl.get("chin_max_shift", e.get("chin_max_shift", 0.12)))
+        if over > cap:
+            print(f"WARNING: the framing guard wanted to move the frame up {over * 100:.0f}% (chin read at {chin * 100:.0f}%); "
+                  f"that is not a real face reading, so it moved {cap * 100:.0f}% only. Check the framing by eye.")
+            over = cap
+        if over > 0.001:
+            for c in edl["clips"]:
+                if not c["still"] and c.get("layout") != "split" and not c.get("push"):
+                    c["_face_y"] = max(0.05, c["_face_y"] - over)
+            chin, top, face_h = measure()
+            info.update({"shift": round(over, 4), "chin_max": round(chin, 4)})
+            print(f"Framing guard: moved the speaker up {over * 100:.1f}% of the frame so the chin ({chin * 100:.1f}%) clears the captions ({cap_top * 100:.1f}%)")
+            if chin > limit + 0.004:
+                print(f"WARNING: the chin still reaches {chin * 100:.1f}% (captions start at {cap_top * 100:.1f}%): no room left to move the frame up; "
+                      "raise base_zoom a little or set caption_position")
+    hair = top - float(edl.get("hair_allow", e.get("hair_allow", 0.30))) * face_h     # curly hair stands above the face box
+    info.update({"face_top": round(top, 4), "face_h": round(face_h, 4), "hair_top": round(hair, 4),
+                 "graphics_floor": round(hair - float(edl.get("hair_gap", e.get("hair_gap", 0.02))), 4)})
+    return info
+
+
 # ---------- silence tightening ----------
 
 def silences(path: Path, t_in: float, t_out: float, min_len: float, noise_db: float = -38.0) -> list[tuple[float, float]]:
@@ -765,6 +891,12 @@ def plate_specs(edl: dict, cfg: dict) -> list[dict]:
             sp["images"] = grid_frames(sp, edl)
         if edl.get("_stage") and sp.get("type") in getattr(__import__("plates"), "CARD_TYPES", ()):
             sp.setdefault("_stage", edl["_stage"])
+        if edl.get("_side") and sp.get("type") == "reel":
+            sp.setdefault("_stage", edl["_stage"])   # reel graphics live on the stage beside the speaker, not over his head
+        fr = edl.get("_framing")
+        if fr and sp.get("type") == "reel" and not sp.get("_stage"):
+            # graphics above the head end above the measured hair line, whatever the EDL says
+            sp["zone_bottom"] = round(min(float(sp.get("zone_bottom") or 0.33), fr["graphics_floor"]), 4)
         if sp.get("position") == "stage":
             if edl.get("_stage") and edl.get("_size"):
                 st, (ww, hh) = edl["_stage"], edl["_size"]
@@ -866,7 +998,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
     accent = "0x" + colors.get("accent", "#E55B13").lstrip("#")
     inputs = ["-i", str(aroll)]
     vchain, timeline = [], {"name": edl["name"], "ratio": ratio, "size": [out_w, out_h], "fps": fps,
-                            "duration": total, "clips": edl["_timeline_clips"], "broll": [], "graphics": [],
+                            "duration": total, "clips": edl["_timeline_clips"], "broll": [], "graphics": [], "framing": edl.get("_framing"),
                             "allow_repeats": list(edl.get("allow_repeats") or [])}   # scripted repeats QA must not call a retake
     idx = 1
     cur = "[0:v]"
@@ -996,7 +1128,9 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
                     cur = f"[pv{n}]"
                     idx += 1
                     timeline["graphics"].append({"type": sp["type"], "text": sp.get("text") or sp.get("title") or sp.get("headline") or "",
-                                                 "at": at, "duration": dur, "region": pl.region_of(sp), "engine": "html"})
+                                                 "at": at, "duration": dur, "region": pl.region_of(sp), "engine": "html",
+                                                 "last_in": pl.last_entrance(sp),
+                                                 **({"zone_bottom": sp["zone_bottom"]} if sp.get("type") == "reel" and not sp.get("_stage") and sp.get("zone_bottom") else {})})
             finally:
                 r.close()
     if not proxy and not html_engine:
@@ -1051,6 +1185,19 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
                       f"crop={out_w}:{out_h}:(iw-{out_w})/2:(ih-{out_h})/2[punched]")
         cur = "[punched]"
         timeline["punches"] = punches
+    wm = edl.get("watermark") if not proxy else None
+    if wm and font:
+        # A quiet brand mark in a bottom corner for long-form video (landing page video only: Bruce, 2026-12-10).
+        wm = {"text": str(wm)} if not isinstance(wm, dict) else wm
+        wf = tmp / "watermark.txt"
+        wf.write_text(str(wm.get("text") or ""))
+        size = round(out_h * float(wm.get("size") or 0.034))
+        mx, my = round(out_w * float(wm.get("margin_x") or 0.03)), round(out_h * float(wm.get("margin_y") or 0.05))
+        x = f"{mx}" if str(wm.get("corner") or "br") == "bl" else f"w-text_w-{mx}"
+        vchain.append(f"{cur}drawtext=fontfile='{font}':textfile='{wf}':fontsize={size}:fontcolor=white@{float(wm.get('opacity') or 0.6):.2f}:"
+                      f"x={x}:y=h-text_h-{my}:shadowcolor=black@0.22:shadowx=0:shadowy=2[wm]")
+        cur = "[wm]"
+        timeline["watermark"] = {"text": wm.get("text"), "corner": str(wm.get("corner") or "br")}
     vchain.append(f"{cur}format=yuv420p[vout]")
 
     # Audio
@@ -1076,7 +1223,7 @@ def composite(aroll: Path, edl: dict, out: Path, out_w: int, out_h: int, fps: in
     music = sections[0] if sections else None
     if music:
         achain.append(f"[0:a]{','.join(voice)},asplit=2[vo][vokey]")
-        lu = acfg.get("music_under_voice_lu", DEFAULTS["music_under_voice_lu"])
+        lu = music.get("under_voice_lu", acfg.get("music_under_voice_lu", DEFAULTS["music_under_voice_lu"]))   # per EDL: a calmer bed for long form
         voice_i = None
         if lu is not None and any(m.get("gain_db") is None for m in sections):
             try:
@@ -1234,12 +1381,21 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
             "hook_until": float(edl.get("hook_text_seconds") or DEFAULTS["hook_text_seconds"]) if edl.get("hook_text") else 0.0,
             "style_ranges": edl.get("caption_sections"),
             "phrase_breaks": bool(edl.get("caption_phrase_breaks", c.get("phrase_breaks")))}   # pages break at phrase edges
+    if edl.get("caption_max_words"):
+        spec["max_words"] = int(edl["caption_max_words"])        # long form reads better in longer phrases
+    spec["max_chars"] = int(edl["caption_max_chars"]) if edl.get("caption_max_chars") else (20 if style == "clean" else None)
+    st = edl.get("_stage")
+    if spec["position"] == "stage" and st:
+        spec["stage_css"] = (f".cap.instage{{left:{st['x']}px;right:{out_w - st['x'] - st['w']}px;"
+                             f"bottom:{round(out_h - st['y'] - st['h'] + st['h'] * float(edl.get('caption_stage_y') or 0.06))}px}}"
+                             f".cap.instage .page,.cap.instage .w.key{{color:{edl.get('caption_color') or '#16181d'};text-shadow:none}}"
+                             f".cap.instage .page{{font-size:{round(out_h * float(edl.get('caption_stage_size') or 0.046))}px}}")
     r = pl.Renderer(out_w, out_h)
     try:
         r.render_mov(pl.build_html(spec, out_w, out_h, cfg), total, fps, out)
     finally:
         r.close()
-    chunks = cap.chunk(words, spec["max_words"], max_chars=20 if style == "clean" else None,
+    chunks = cap.chunk(words, spec["max_words"], max_chars=spec["max_chars"],
                        phrase_breaks=spec["phrase_breaks"])   # same pages as the plate
     return [{"start": ch[0]["start"], "end": cap.page_end(chunks, n), "text": " ".join(w["word"] for w in ch)} for n, ch in enumerate(chunks)]
 
@@ -1358,11 +1514,12 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
         segments, t = [], 0.0
         timeline_clips = []
         pieces = []
-        keep = float((cfg.get("edit") or {}).get("tighten_keep") or DEFAULTS["tighten_keep"])
+        keep = float(edl.get("tighten_keep") or (cfg.get("edit") or {}).get("tighten_keep") or DEFAULTS["tighten_keep"])   # per EDL: longer breaths for laid-back long form
         backdrop = None
         panel = None
-        if any(c.get("layout") == "split" for c in edl["clips"]) and ratio == "16:9":
-            print("WARNING: layout: split is for vertical ads; rendering 16:9 full frame")
+        if (any(c.get("layout") == "split" for c in edl["clips"]) and ratio == "16:9"
+                and str((edl.get("split") or {}).get("style") or "") != "side"):
+            print("WARNING: layout: split is for vertical ads (use split: {style: side} for 16:9); rendering 16:9 full frame")
             for c in edl["clips"]:
                 c.pop("layout", None)
         if any(c.get("layout") == "split" for c in edl["clips"]) and plates_available(cfg):
@@ -1381,6 +1538,18 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
                 p_top, p_bottom = float(sp.get("panel_top") or 0.54), float(sp.get("panel_bottom") or 0.94)
                 edl["_stage"] = {"x": margin, "y": round(out_h * top), "w": out_w - 2 * margin, "h": round(out_h * (stage_bottom - top))}
                 bd = {**bd, "style": bd.get("style", "light"), "card": edl["_stage"]}
+            if style_ == "side":
+                # 16:9 long form shot vertically (landing page video, 2026-12-10): the speaker sits in a rounded portrait
+                # panel on one side and the rest of the frame is a calm stage for graphics and captions. A straight 16:9
+                # crop of vertical footage throws away two thirds of the picture; this keeps him chest-up with his hands.
+                margin = even(out_h * float(sp.get("margin") or 0.06))
+                pw, ph = even(out_w * float(sp.get("panel_w") or 0.34)), even(out_h - 2 * margin)
+                gap = even(out_w * float(sp.get("gap") or 0.035))
+                px = out_w - margin - pw if str(sp.get("side") or "left") == "right" else margin
+                sx = margin if px > margin else px + pw + gap
+                edl["_stage"] = {"x": sx, "y": margin, "w": out_w - pw - gap - 2 * margin, "h": ph}
+                edl["_side"] = True
+                bd = {**bd, "style": bd.get("style", "light")}
             backdrop = tmp / "backdrop.png"
             r = pl.Renderer(out_w, out_h)
             try:
@@ -1392,6 +1561,9 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
                 pw = even(out_w - 2 * margin)
                 mask_p, glow_p, pad = panel_mask_and_glow(pw, ph, round(out_w * float(sp.get("radius") or 0.05)), tmp, "#000000", alpha=70)
                 panel = {"w": pw, "h": ph, "x": margin, "y": py, "mask": mask_p, "glow": glow_p, "pad": pad}
+            if style_ == "side":
+                mask_p, glow_p, pad = panel_mask_and_glow(pw, ph, round(out_h * float(sp.get("radius") or 0.05)), tmp, "#000000", alpha=70)
+                panel = {"w": pw, "h": ph, "x": px, "y": margin, "mask": mask_p, "glow": glow_p, "pad": pad}
             if style_ == "panel":
                 margin = even(out_w * float(sp.get("margin") or 0.04))
                 band_h = even(out_h * SPLIT_BAND)
@@ -1402,13 +1574,22 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
                 panel = {"w": pw, "h": ph, "x": margin, "y": out_h - band_h, "mask": mask_p, "glow": glow_p, "pad": pad}
         apply_editor_defaults(edl, cfg)
         look = edl.get("look") or (cfg.get("edit") or {}).get("look")
-        for n, c in enumerate(edl["clips"]):
-            c["_look"] = None if c["still"] else look
+        for c in edl["clips"]:
             src_w, src_h = display_size(c["vstream"])
             focus = c.get("focus", "auto" if (src_w / src_h) > (out_w / out_h) * 1.05 and not c["still"] else [0.5, 0.5])
             if focus == "auto":
                 focus = auto_focus(c["path"], c["in"], c["out"])
-            focus = (float(focus[0]), float(focus[1]))
+                c["_focus_auto"] = True
+            c["_focus"] = (float(focus[0]), float(focus[1]))
+        if edl.get("lock_crop", (cfg.get("edit") or {}).get("lock_crop", True)):
+            moved = lock_focus(edl["clips"])
+            if moved:
+                print(f"Crop lock: {moved} takes now share one crop per source file, so the background holds still across cuts")
+        edl["_framing"] = framing_guard(edl, cfg, ratio)
+        for n, c in enumerate(edl["clips"]):
+            c["_look"] = None if c["still"] else look
+            src_w, src_h = display_size(c["vstream"])
+            focus = c["_focus"]
             ranges = cut_ranges(c, keep, cfg)
             for k, (a, b) in enumerate(ranges):
                 seg = tmp / f"seg_{n:02d}_{k:02d}.mp4"
