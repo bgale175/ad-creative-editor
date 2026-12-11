@@ -30,3 +30,13 @@ Concept type: `new` = a genuinely different concept; `iteration` = a variant of 
 - **Evidence:** at `base_zoom: 1.15` with only the hair line held, the chin reached 62.7-65.0% of the frame in Ads 1, 2, 3 and 5 while captions start at 60.6% and cannot go lower (bottom safe line). After the guard: Ad 5 chin at 59.7%, graphics end at 29.2%, hair at about 30.7%.
 - **Bruce said:** "the caption is cutting off my chin again... We really have to make sure this doesn't happen every single time" and "my head should be a little higher up on the screen".
 
+## 2026-12-10 - Ad 4 is a tier list video with the board on screen throughout
+- **Decision:** `AL_reviews_97_tierlist_ranking_52s_9x16_v1` (new concept): a TierMaker-style board fills the top half from frame 1 to the end, Bruce in the band below. A generated woman's voice reads door hangers and flyers, paying for leads, Facebook ads and referrals; Bruce ranks each (D, C, B, A) and names Google reviews S tier himself. After the list the board stays and its title line carries the problem, the fix, the price and the CTA. Own song (Mixkit 738 Hip Hop 02), five sounds (a pop per item landing, a chime on S tier), no sound on the $97, no end screen.
+- **Evidence:** Bruce's native-content idea from `marketing/video/ideas.md` (tier list with Google reviews in S tier) and his on-camera note in IMG_6980 ("I'm going to have an AI voice read them out. Like someone's reading them out to me"); TierMaker colours and proportions measured on tiermaker.com the same day. Untested as an ad format in his account: it is a test, not a proven pattern.
+- **Bruce said:** "make sure it stays on the screen for most of it. Make it look like tier maker" and "just make one yourself actually if you are able to".
+
+## 2026-12-10 - Full review pass of every finished video
+- **Decision:** every graphic, sound and caption page of Ads 1, 2, 3, 5 and the landing page video was lined up against the word times, and each cut and graphic was looked at on frames. Fixes applied and re-rendered: captions "97 bucks" (was "$97 bucks") and "15" (was "fifteen"), two missing caption words on Ad 1, pages break at sentence ends, pages before a pause hold 0.6 s, Ad 3 gets its fifth sound, Ad 5's $97 lands as he says it (was 0.4 s late), landing page calls and jobs tiles closer to their words.
+- **Evidence:** `tools/timeline.py` word times against each EDL's plate times; QA reports; contact sheets.
+- **Bruce said:** "Do another full comprehensive review of all ads so far to make sure everything is tweaked perfectly... Don't make any mistakes".
+

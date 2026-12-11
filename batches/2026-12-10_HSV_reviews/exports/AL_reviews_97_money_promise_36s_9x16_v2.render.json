@@ -249,20 +249,20 @@
    "type": "reel",
    "text": "",
    "at": 23.13,
-   "duration": 2.59,
+   "duration": 2.43,
    "region": "top",
    "engine": "html",
-   "last_in": 1.24,
+   "last_in": 1.06,
    "zone_bottom": 0.2766
   },
   {
    "type": "reel",
    "text": "",
-   "at": 25.8,
-   "duration": 4.82,
+   "at": 25.62,
+   "duration": 5.0,
    "region": "top",
    "engine": "html",
-   "last_in": 3.42,
+   "last_in": 3.6,
    "zone_bottom": 0.2766
   },
   {

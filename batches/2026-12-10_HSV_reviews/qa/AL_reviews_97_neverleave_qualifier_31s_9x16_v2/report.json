@@ -63,7 +63,7 @@
   {
    "check": "file size",
    "status": "PASS",
-   "detail": "57.0 MB"
+   "detail": "57.2 MB"
   },
   {
    "check": "name follows the convention",
@@ -128,7 +128,7 @@
   {
    "check": "captions inside safe zone",
    "status": "PASS",
-   "detail": "51 pages in the caption band (container bounded by the safe zone)"
+   "detail": "50 pages in the caption band (container bounded by the safe zone)"
   },
   {
    "check": "caption pages readable",
@@ -168,12 +168,12 @@
   {
    "check": "captions clear of the chin",
    "status": "PASS",
-   "detail": "lowest chin at 59.7% of the height, captions start at 60.3%"
+   "detail": "lowest chin at 59.2% of the height, captions start at 60.6%"
   },
   {
    "check": "graphics clear of the hair",
    "status": "PASS",
-   "detail": "graphics end at 29.6% of the height, hair starts at about 31.0%"
+   "detail": "graphics end at 28.2% of the height, hair starts at about 30.3%"
   },
   {
    "check": "one crop per camera setup",
@@ -203,7 +203,7 @@
   {
    "check": "sound effects not too busy",
    "status": "PASS",
-   "detail": "4 effects, 0.13 per second"
+   "detail": "5 effects, 0.16 per second"
   },
   {
    "check": "music level relative to the voice",

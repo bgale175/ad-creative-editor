@@ -19,3 +19,11 @@ Downloaded 2026-12-10 from Mixkit (mixkit.co), free for commercial use in videos
 | sfx/typing.wav | 2532 Slow typing on a keyboard (first 1.4 s) |
 | music/mixkit-443.mp3 | 443 Serene View (calm, landing page video) |
 | music/mixkit-175.mp3 | 175 Digital Clouds |
+
+## Generated voice (2026-12-10)
+
+`vo/tierlist/*.wav` (door hangers and flyers, paying for leads, Facebook ads, referrals, Google reviews) are generated speech,
+not recordings of a person: Kokoro-82M (hexgrad/Kokoro-82M on Hugging Face, Apache 2.0 licence, free for commercial use),
+voice `af_heart`, speed 1.05, made locally in `.venv-tts/` (kokoro 0.9.4). `vo/tierlist/raw/` holds the untreated files; the
+ones the ad uses are trimmed, lightly compressed and limited. Ads that use them need the AI disclosure box checked in Meta.
+

@@ -624,7 +624,7 @@ def render_segment(clip: dict, t_in: float, t_out: float, out: Path, ratio: str,
         pw, ph, px, py = panel["w"], panel["h"], panel["x"], panel["y"]
         vf = video_filters(src_w, src_h, is_hdr(v), f"{pw}:{ph}", pw, ph, fps, (focus[0], min(focus[1] + 0.08, 0.6)),
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"))
-        vf = (f"[0:v]{vf},format=rgba[band];[2:v]format=gray[pm];[band][pm]alphamerge[bandr];"
+        vf = (f"[0:v]{vf},fps={fps}:start_time=0,format=rgba[band];[2:v]format=gray[pm];[band][pm]alphamerge[bandr];"
               f"[1:v][3:v]overlay=x={px - panel['pad']}:y={py - panel['pad']}:shortest=1[bg];[bg][bandr]overlay=x={px}:y={py}:shortest=1,format=yuv420p")
     elif split:
         # The speaker lives in a band at the bottom; the graphics stage above sits on the brand backdrop.
@@ -632,7 +632,10 @@ def render_segment(clip: dict, t_in: float, t_out: float, out: Path, ratio: str,
         band_ratio = f"{out_w}:{band_h}"
         vf = video_filters(src_w, src_h, is_hdr(v), band_ratio, out_w, band_h, fps, (focus[0], min(focus[1] + 0.08, 0.6)),
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"))
-        vf = f"[0:v]{vf}[band];[1:v][band]overlay=0:{out_h - band_h}:shortest=1,format=yuv420p"
+        # start_time=0: a take whose first frame lands a few ms after the seek point would otherwise leave the band empty
+        # for one frame (the backdrop alone flashes at the cut; found on the tier list ad, 2026-12-10). The first frame is
+        # held to fill that slot, so the segment keeps its full frame count and stays the length of its sound.
+        vf = f"[0:v]{vf},fps={fps}:start_time=0[band];[1:v][band]overlay=0:{out_h - band_h}:shortest=1,format=yuv420p"
     else:
         vf = video_filters(src_w, src_h, is_hdr(v), ratio, out_w, out_h, fps, focus,
                            float(clip.get("zoom") or 1.0), clip.get("push"), dur, clip.get("_look"), clip.get("_settle"),
@@ -1384,6 +1387,9 @@ def build_caption_plate(words_json: Path, out_w: int, out_h: int, total: float, 
     if edl.get("caption_max_words"):
         spec["max_words"] = int(edl["caption_max_words"])        # long form reads better in longer phrases
     spec["max_chars"] = int(edl["caption_max_chars"]) if edl.get("caption_max_chars") else (20 if style == "clean" else None)
+    if edl.get("caption_top") is not None and spec["position"] == "mid":
+        # split layouts with their own board (the tier list): the caption line sits at this fraction of the frame height
+        spec["stage_css"] = f".cap.mid{{top:{float(edl['caption_top']) * 100:.2f}%}}"
     st = edl.get("_stage")
     if spec["position"] == "stage" and st:
         spec["stage_css"] = (f".cap.instage{{left:{st['x']}px;right:{out_w - st['x'] - st['w']}px;"
@@ -1640,10 +1646,26 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
         # Aim the true peak 0.5 dB under the ceiling: AAC encoding adds up to about 0.3 dB of overshoot,
         # and QA measures the encoded file against the ceiling itself.
         tp = tp_max - TP_HEADROOM_DB
-        lf = loudnorm_filter(measure_loudnorm(comp, target, tp), target, tp) + f",aresample=192000,alimiter=limit={10 ** (tp / 20):.4f}:level=false:attack=2:release=50,aresample=48000"   # 4x oversampled so peaks between samples are caught too
+        meas = measure_loudnorm(comp, target, tp)
 
+        def loud_chain(ceiling: float) -> str:   # 4x oversampled limiter so peaks between samples are caught
+            return (loudnorm_filter(meas, target, ceiling)
+                    + f",aresample=192000,alimiter=limit={10 ** (ceiling / 20):.4f}:level=false:attack=2:release=50,aresample=48000")
+
+        lf = loud_chain(tp)
         master = cuts / f"{edl['name']}_master.mp4"
         finalize(comp, master, lf, None, ROOT / "brand" / "fonts", ENC_INTER, fps)
+        # The encoder can overshoot the limiter on a sharp consonant by more than the headroom (the tier list ad came out at
+        # -0.4 dBTP against a -1.0 ceiling, 2026-12-10). Measure the encoded file and, if it is over, lower the ceiling by the
+        # overshoot and encode once more, so the captioned export below uses the corrected chain too.
+        for _ in range(2):
+            got = float(measure_loudnorm(master, target, tp)["input_tp"])
+            if got <= tp_max:
+                break
+            tp -= (got - tp_max) + 0.3
+            print(f"True peak after encoding was {got:.1f} dBTP (max {tp_max:.1f}); limiter ceiling lowered to {tp:.1f} dBTP")
+            lf = loud_chain(tp)
+            finalize(comp, master, lf, None, ROOT / "brand" / "fonts", ENC_INTER, fps)
         print(f"Master (no captions): {master} ({total:.2f}s, {out_w}x{out_h}@{fps})")
 
         words = None

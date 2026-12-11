@@ -248,7 +248,7 @@ def test_new_batch_scaffold(tmp_path, monkeypatch):
 def test_no_em_dashes_anywhere():
     offenders = []
     for p in ROOT.rglob("*"):
-        if p.is_file() and ".git" not in p.parts and ".venv" not in p.parts and p.suffix in {
+        if p.is_file() and ".git" not in p.parts and not any(x.startswith(".venv") for x in p.parts) and p.suffix in {
                 ".md", ".py", ".yaml", ".yml", ".sh", ".txt", ""}:
             try:
                 if EM_DASH in p.read_text():
@@ -1350,3 +1350,43 @@ def test_a_stray_face_reading_cannot_move_the_frame():
     assert render.steady_faces(good + [(0.45, 0.50)]) == good          # a tiny box inside the face is dropped too
     assert render.steady_faces(good[:2]) == good[:2]                   # too few readings to judge: left alone
 
+
+
+def test_a_caption_page_before_a_pause_does_not_flash():
+    """Review 2026-12-10: "this." and "ringing." left 0.15 s after they appeared because a pause followed."""
+    import captions as cap
+    chunks = [[{"word": "hear", "start": 1.0, "end": 1.3}], [{"word": "this.", "start": 1.3, "end": 1.45}],
+              [{"word": "The", "start": 3.0, "end": 3.2}], [{"word": "end.", "start": 3.25, "end": 3.4}]]
+    assert cap.page_end(chunks, 0) == 1.3                       # the next page follows closely: hold until it
+    assert cap.page_end(chunks, 1) == 1.3 + cap.MIN_PAGE_HOLD   # a pause follows: stay readable
+    assert cap.page_end(chunks, 2) == 3.25                      # never past the next page
+    assert cap.page_end(chunks, 3) >= 3.25 + cap.MIN_PAGE_HOLD  # the last page too
+
+
+def test_timeline_places_words_without_rendering(footage):
+    """tools/timeline.py: where every clip and word lands, so graphics are placed on the word before a render (2026-12-10)."""
+    import timeline
+    edl = footage / "work" / "edl" / "T_offer_97_angle_hook_4s_9x16_v1.yaml"
+    edl.write_text("""
+name: T_offer_97_angle_hook_4s_9x16_v1
+clips:
+  - {src: raw/landscape.mp4, in: 0.0, out: 2.0, tighten: 0, snap: 0}
+  - {src: raw/landscape.mp4, in: 4.0, out: 6.0, tighten: 0, snap: 0}
+""")
+    tl = timeline.timeline(edl)
+    assert [c["at"] for c in tl["clips"]] == [0.0, 2.0] and tl["duration"] == 4.0
+    first = [w for w in WORDS if 0.0 <= (w["start"] + w["end"]) / 2 < 2.0]
+    assert [w["word"] for w in tl["clips"][0]["words"]] == [w["word"].strip() for w in first]
+    second = tl["clips"][1]["words"]
+    assert all(2.0 <= w["at"] <= 4.0 for w in second)   # words of the second take are shifted onto the timeline
+
+
+def test_learn_more_stays_on_one_caption_page():
+    """ "Tap the Learn / More button" split the button's name across two pages (Ad 3 review, 2026-12-10)."""
+    import captions as cap
+    said = ["Tap", "the", "Learn", "More", "button", "and", "I'll", "break", "it", "down."]
+    words = [{"word": w, "start": 0.3 * i, "end": 0.3 * i + 0.28} for i, w in enumerate(said)]
+    pages = [" ".join(w["word"] for w in c) for c in cap.chunk(words, 3, max_chars=20, phrase_breaks=True)]
+    assert any("Learn More" in p for p in pages), pages
+    assert all(len(p) <= 20 for p in pages), pages
+    assert " ".join(pages) == " ".join(said)

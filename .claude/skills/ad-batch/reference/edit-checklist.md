@@ -20,6 +20,9 @@ What a trained editor checks by reflex. The tools catch most of it; this is the 
 - [ ] QA "pacing" clean: no gap over 4 s without a visual event in the first 10 s, or over 6 s after; SFX not denser than one per 2 s, never two within 0.4 s.
 - [ ] Hook payoff: a hook that promised structure ("3 truths") structures the body and pays off before the CTA (Fraser Cottrell, V10).
 - [ ] Step through every cut: the background must not move. Takes from one recording share one crop (`lock_crop`); a wall that shifts a few pixels on each cut reads as a glitch once the frame is zoomed in (Bruce, 2026-12-10). QA: "one crop per camera setup".
+- [ ] Read the caption pages as a list: no page holds words from two takes or two sentences, none shows under 0.35 s, numbers are numerals ("97 bucks", "15"), and the first and last word of every take is there (compare with `tools/timeline.py`).
+- [ ] Line up every graphic element and sound with `tools/timeline.py`: each lands on its word (within about 0.3 s), the price most of all.
+- [ ] In a split layout, look at one frame for the backdrop colour (white captions need a dark surface) and step through each cut for a blank speaker band.
 
 ## Text and graphics
 - [ ] Every text element sits inside the safe zone (QA geometry) and is readable at 360 px wide.

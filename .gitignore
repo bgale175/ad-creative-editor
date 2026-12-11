@@ -50,3 +50,4 @@ docs/training/*
 
 # Scratch output at the repo root (e.g. tools/plates.py demo --out work/plates_demo)
 /work/
+.venv-tts/
