@@ -101,6 +101,8 @@ Bruce, 2026-12-11: "I notice a technical error that you messed up with. Note tha
 - **No backslash-apostrophe inside a Python raw string.** `r'bruce\'s'` prints the backslash on screen. Read every on-screen text once for stray characters.
 - **Contact sheets made with `fps=1/N` show frames up to N/2 seconds later than the label.** For exact checks pull single frames with `-ss`.
 - **Claude cannot hear.** Loudness and sync are measured; whether a sound is pleasant or fitting is Bruce's call, and the reply says so.
+- **A sound's mood must match the moment (Bruce, 2026-12-12).** A good thing (S tier, a win, a tick) gets a bright, rising "correct answer" chime (`audio/sfx/correct.wav`, B5 to E6). Never a low or falling tone on a good moment: the old `ding.wav` (C5 and its octave) read as "wrong answer" and made Google reviews sound bad. Check the pitch of any sound before using it on a positive beat (rising and bright = good, low or falling = bad).
+- **List items show what they are at a glance (Bruce, 2026-12-12).** A platform gets its real logo on a white tile (`{{icon:brand:facebook}}`, `{{icon:brand:google-g}}`); anything else gets a matching emoji on a white tile (door for door hangers, flying money for paying for leads, handshake for referrals), not a thin line icon on a coloured tile. Logos only name the platform being talked about, never imply endorsement.
 
 ## Winning patterns (from live results)
 
@@ -130,3 +132,7 @@ Bruce, 2026-12-11: "I notice a technical error that you messed up with. Note tha
   - What happened: Bruce asked to confirm the Meta safe zones are saved as a rule, mobile first.
   - Why it matters: nearly all his viewers are on mobile Reels where the UI covers part of the frame.
   - Rule going forward: safe zones stay a hard QA check on every ad; written into visual-style.md and the rules above.
+- **2026-12-12 | Ad 4 v4 | Bruce's notes on the tier list**
+  - What happened: the S-tier sound "sounds like something negative, like you got a question wrong"; the items used line icons (megaphone for Facebook, a page for door hangers).
+  - Why it matters: a negative sound on Google reviews tells the viewer's gut the opposite of the ad's point; real logos and emojis are read in a glance.
+  - Rule going forward: the two rules above (sound mood, list item pictures). Engine fix found on the way: a bright chime on a loud word pushed loudnorm out of linear mode and the ad came out 3 dB quiet; `tools/render.py` now applies the gain as a plain volume change in that case and runs a two-stage limiter.

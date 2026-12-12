@@ -1,6 +1,6 @@
 # Copy and caption lint
 
-0 FAIL, 5 WARN
+0 FAIL, 6 WARN
 
 | level | where | text | why |
 |---|---|---|---|
@@ -19,4 +19,8 @@
 | WARN | AL_reviews_97_tierlist_ranking_53s_9x16_v2_copy.md | # Copy: Ad 4: tier list
 
 - **Video:** `AL_reviews_97_tierlist_ranking_53s_9x16_v2.mp4`
+- * | number '20' is not labeled (example) and is not in config proof_assets or offer.price |
+| WARN | AL_reviews_97_tierlist_ranking_54s_9x16_v3_copy.md | # Copy: Ad 4: tier list
+
+- **Video:** `AL_reviews_97_tierlist_ranking_54s_9x16_v3.mp4`
 - * | number '20' is not labeled (example) and is not in config proof_assets or offer.price |

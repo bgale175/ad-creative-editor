@@ -1402,6 +1402,13 @@ def measure_loudnorm(path: Path, target: float, tp: float) -> dict:
 
 
 def loudnorm_filter(m: dict, target: float, tp: float) -> str:
+    # loudnorm only stays linear when the measured peak plus the gain fits under TP. If it does not, it silently switches to
+    # its dynamic mode, which overshot by 3.4 dB on the tier list ad (a bright chime on a loud word, 2026-12-12); the retry then
+    # lowered the ceiling and the ad came out at -17 LUFS. In that case apply the gain as a plain volume change and let the
+    # oversampled limiter that always follows catch the few peaks.
+    gain = target - float(m["input_i"])
+    if math.isfinite(gain) and float(m["input_tp"]) + gain > tp:
+        return f"volume={gain:.2f}dB"
     return (f"loudnorm=I={target}:TP={tp}:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
             f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
 
@@ -1747,8 +1754,11 @@ def render(edl_path: Path, ratio: str | None, captions_arg: str | None, proxy: b
         meas = measure_loudnorm(comp, target, tp)
 
         def loud_chain(ceiling: float) -> str:   # 4x oversampled limiter so peaks between samples are caught
+            # Two limiter stages, 5 ms look-ahead: one stage with 2 ms let hot peaks through by about 1.6 dB after AAC when the
+            # gain is a plain volume change (see loudnorm_filter); two stages hold it to about 0.5 dB (tested 2026-12-12).
+            lim = f"alimiter=limit={10 ** (ceiling / 20):.4f}:level=false:attack=5:release=80:asc=1"
             return (loudnorm_filter(meas, target, ceiling)
-                    + f",aresample=192000,alimiter=limit={10 ** (ceiling / 20):.4f}:level=false:attack=2:release=50,aresample=48000"
+                    + f",aresample=192000,{lim},{lim},aresample=48000"
                     # loudnorm works in 100 ms blocks and pads the end to a whole block, which left the audio up to 0.1 s longer
                     # than the picture (QA "audio and video same length", 2026-12-11): trim back to the timeline.
                     + f",atrim=0:{total:.3f}")
