@@ -82,6 +82,26 @@ Format for each entry:
   - *The audio ends with the picture.* The render trims the audio to the timeline after loudness; QA "audio and video same length" must pass.
   - *A badge never sits on a value.* The "That's it" tick on the form card goes in empty space inside the card, never over the name or number.
 
+### Technical rules from the tennis vlog (2026-12-11, apply to every edit, ads included)
+
+Bruce, 2026-12-11: "I notice a technical error that you messed up with. Note that in your files so when I'm editing stuff later, it also looks out for that and doesn't make the same mistakes."
+
+- **Sync is measured on the finished file, never assumed.** Cross-correlate each clip's raw audio against the final video's audio at the place the edit says it should be. Every clip must be within one frame (33 ms). Working script: `~/Movies/tennis-vlog/work/synccheck2.py`. Vlog v1 shipped with the voice 186 ms early by 1:23 and about 2 s off after the quiz, and nobody had measured it.
+- **Sound and picture are the same length in every clip before clips are joined.** Intermediate clips get PCM audio cut to the exact frame count (`atrim=end_sample=frames*48000/fps`), timestamps reset to zero after the trim and after the fps change (`setpts=PTS-STARTPTS`), and a check that frame count, audio length and file length agree. AAC intermediates ran a few ms short each and the error added up; a one-frame start offset on some clips added up to 600 ms.
+- **Never use `adelay` or start padding to slide a clip's sound.** In the vlog quiz it claimed 2.2 s of silence and wrote none, so the voice ran 2.2 s early. A title card is its own muted clip.
+- **Graphics and sounds are placed by source time, mapped through the clip.** Give the time of the word or event in the raw file and let the code convert it; fail if that time is outside the clip. A typed offset goes stale the moment a clip is trimmed ("PREDICTION: 6.7" showed for 0.2 s because its offset was for the untrimmed clip).
+- **Minimum time on screen: 1.4 s for any stamp or card, 1.0 s for a quiz answer.** The build fails below that. Counters and status labels pop up for about 2.5 s when they change, then leave; they do not sit on screen all video.
+- **A sound effect needs a cause the viewer can see and name.** One sound, one meaning: the "correct" bell plays only on a correct answer, at the moment the answer finishes. Dings on score changes, labels and end cards read as random noises. "Correct" is a bright bell with a ring-out, not a soft UI ding.
+- **Two people playing: both stay in frame.** Fit the crop to where both people are across the whole clip (motion box plus margin), cap the zoom, and punch in only for a named moment (a twirl, a handshake, a replay). Check a frame from each clip by eye; a still player or a car in the background fools the motion box.
+- **A replay shows the thing that was called out.** "Replay the out call" means the ball landing, found by tracking the ball frame by frame, slowed, then frozen on the bounce. Not the swing before it.
+- **Never label what the footage cannot prove.** The replay says "THE CALL: OUT" (Bruce's call), not a ruling, because the frame does not settle it.
+- **Scores and counts come from the transcript, written out as a table first.** Each on-screen state must be true at that moment, and any total on the end card must equal what the viewer saw counted.
+- **Check who is speaking before putting a verdict on a line.** "Penn" was Bruce giving the answer, not Emily getting one right.
+- **Cuts never land inside a word.** Lint every clip edge against the word timings, and where whisper bunches several words onto one timestamp, find the quiet gap from the audio level instead. Add a 15 to 30 ms fade at each clip edge.
+- **No backslash-apostrophe inside a Python raw string.** `r'bruce\'s'` prints the backslash on screen. Read every on-screen text once for stray characters.
+- **Contact sheets made with `fps=1/N` show frames up to N/2 seconds later than the label.** For exact checks pull single frames with `-ss`.
+- **Claude cannot hear.** Loudness and sync are measured; whether a sound is pleasant or fitting is Bruce's call, and the reply says so.
+
 ## Winning patterns (from live results)
 
 (none yet)
@@ -91,6 +111,11 @@ Format for each entry:
 (none yet)
 
 ## Log
+
+- **2026-12-11 | tennis vlog (personal, hand-built outside the engine) | Bruce's corrections + self-caught**
+  - What happened: v1 of the Bruce vs Emily vlog went out with the voice drifting early (186 ms by 1:23, about 2 s after the quiz), a title flashing for 0.2 s, a printed backslash, dings on unrelated graphics, gameplay cropped to one player, a replay of the wrong moment and two wrong scores. The causes were `adelay` padding that wrote no silence, AAC intermediates joined without exact lengths, graphics placed by typed offsets, and no measurement of the finished file. While fixing it, the new sync check also caught a one-frame start offset on some clips that added up to 600 ms.
+  - Why it matters: every one of these is invisible in the code and obvious to a viewer. The ad engine already joins clips on the frame grid, but any hand-built or one-off edit can repeat all of them.
+  - Rule going forward: the "Technical rules from the tennis vlog" block above, and the "Timing and sync" section of `reference/edit-checklist.md`. v2 measured 0 ms lag on all 28 spoken clips.
 
 - **2026-11-23 | engine | self-caught process failure**
   - What happened: after the 20-video training pass, the full test run reported 1 failed, 61 passed, and the merge into main went ahead because only the last line of output (the exit code of `tail`) was checked. The failing test was real: a synthesized click sound produced a -0.6 dBTP peak after AAC encoding, over the -1.0 ceiling.

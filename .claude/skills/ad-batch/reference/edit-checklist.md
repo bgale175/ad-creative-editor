@@ -63,6 +63,17 @@ What a trained editor checks by reflex. The tools catch most of it; this is the 
 - [ ] At most 3 text elements and 2 stacked concepts; headline on two lines with one highlighted word.
 - [ ] Any quote, screenshot or number is real and permitted.
 
+## Timing and sync (added 2026-12-11, after the tennis vlog)
+- [ ] Sync measured on the finished file: each clip's raw audio lines up with the final within one frame (33 ms). A drift that grows clip by clip means the clips were joined with sound and picture of different lengths.
+- [ ] No clip's sound was shifted with `adelay` or start padding; any title card is its own clip.
+- [ ] Every graphic and sound effect is tied to the source time of the word or event it belongs to, and was re-derived after the last trim.
+- [ ] Every stamp or card is up at least 1.4 s; counters and status labels appear on change and leave.
+- [ ] Every sound effect has a cause the viewer can see; the same sound is never used for two different things.
+- [ ] No cut lands inside a word (lint clip edges against word timings).
+- [ ] Any score, count or total on screen was rebuilt from the transcript and matches what the viewer saw.
+- [ ] A replay or zoom shows the exact thing that was called out, checked on the frame.
+- [ ] Two-person or sports footage keeps both people in frame during play.
+
 ## Before the gate
 - [ ] Fresh-eyes review ran (SKILL.md Stage 6) and every timestamped defect it found is fixed or answered.
 - [ ] Session log in `BATCH.md` updated: what was tried in this render pass, what worked, what to avoid.
