@@ -119,7 +119,7 @@ Sabri Suby's barbell (V13): raw native content on one end, big productions on th
 - A whoosh on a pop, a graphic over a mouth, a repeated word across a cut, a breathy lull longer half a second: the four tells of a machine cut. QA flags all four; fix them in the EDL.
 - Zoom past the footage's real resolution (soft face).
 - Music audible over consonants; a hard music stop at the end card.
-- A stock image, an AI-generated person, an emoji, or a flashing color.
+- A stock image, an AI-generated person, or a flashing color. Emojis only as the picture on a list item (tier list rows, checklist items), on a white tile, never as decoration (Bruce, 2026-12-12).
 
 ## Reel look (Bruce, 2026-12-10, the house style for review-offer ads)
 
